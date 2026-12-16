@@ -86,6 +86,47 @@ public class ColumnExamples
     
         
     [Test]
+    public void DefaultItemWidthExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(400, 0));
+                    page.MaxSize(new PageSize(400, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
+                    page.PageColor(Colors.White);
+
+                    page.Content()
+                        .Column(column =>
+                        {
+                            column.Spacing(15);
+                            
+                            column.Item()
+                                .Style(Label)
+                                .Text("Short text");
+                            
+                            column.Item()
+                                .Style(Label)
+                                .Text("A longer text");
+                            
+                            column.Item()
+                                .Style(Label)
+                                .Text("The longest text in the column");
+                            
+                            static IContainer Label(IContainer container) => container
+                                .Background(Colors.Grey.Lighten3)
+                                .CornerRadius(15)
+                                .Padding(15);
+                        });
+                });
+            })
+            .GenerateImages(x => "column-item-width-default.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+    
+    [Test]
     public void DisableUniformItemsWidthExample()
     {
         Document
@@ -106,15 +147,15 @@ public class ColumnExamples
                             
                             column.Item()
                                 .Style(Label)
-                                .Text("REST API");
+                                .Text("Short text");
                             
                             column.Item()
                                 .Style(Label)
-                                .Text("Garbage Collection");
+                                .Text("A longer text");
                             
                             column.Item()
                                 .Style(Label)
-                                .Text("Object-Oriented Programming");
+                                .Text("The longest text in the column");
                             
                             static IContainer Label(IContainer container) => container
                                 .ShrinkHorizontal()
@@ -124,6 +165,6 @@ public class ColumnExamples
                         });
                 });
             })
-            .GenerateImages(x => "column-uniform-width-disabled.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "column-item-width-shrink-horizontal.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }

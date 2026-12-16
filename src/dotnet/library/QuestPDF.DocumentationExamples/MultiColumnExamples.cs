@@ -19,27 +19,26 @@ public class MultiColumnExamples
                     page.DefaultTextStyle(x => x.FontSize(12));
                     page.Margin(25);
 
-                    page.Content()
-                        .MultiColumn(multiColumn =>
-                        {
-                            multiColumn.Columns(3);
-                            multiColumn.Spacing(25);
+                    page.Content().MultiColumn(multiColumn =>
+                    {
+                        multiColumn.Columns(3);
+                        multiColumn.Spacing(25);
     
-                            multiColumn
-                                .Content()
-                                .Column(column =>
+                        multiColumn
+                            .Content()
+                            .Column(column =>
+                            {
+                                column.Spacing(15);
+
+                                foreach (var sectionId in Enumerable.Range(0, 3))
                                 {
-                                    column.Spacing(15);
+                                    foreach (var textId in Enumerable.Range(0, 2))
+                                        column.Item().Text(Placeholders.LoremIpsum()).Justify();
 
-                                    foreach (var sectionId in Enumerable.Range(0, 3))
-                                    {
-                                        foreach (var textId in Enumerable.Range(0, 3))
-                                            column.Item().Text(Placeholders.Paragraph()).Justify();
-
-                                        column.Item().AspectRatio(21 / 9f).Image(Placeholders.Image);
-                                    }
-                                });
-                        });
+                                    column.Item().AspectRatio(21 / 9f).Placeholder($"Image {sectionId + 1}");
+                                }
+                            });
+                    });
                 });
             })
             .GenerateImages(x => "multicolumn-example.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });
@@ -58,31 +57,61 @@ public class MultiColumnExamples
                     page.DefaultTextStyle(x => x.FontSize(12));
                     page.Margin(25);
 
-                    page.Content()
-                        .MultiColumn(multiColumn =>
-                        {
-                            multiColumn.Columns(2);
-                            multiColumn.Spacing(50);
+                    page.Content().MultiColumn(multiColumn =>
+                    {
+                        multiColumn.Columns(2);
+                        multiColumn.Spacing(50);
     
-                            multiColumn
-                                .Spacer()
-                                .AlignCenter()
-                                .LineVertical(2)
-                                .LineColor(Colors.Grey.Medium);
-                            
-                            multiColumn
-                                .Content()
-                                .Column(column =>
-                                {
-                                    column.Spacing(15);
+                        multiColumn
+                            .Spacer()
+                            .AlignCenter()
+                            .LineVertical(2)
+                            .LineColor(Colors.Grey.Medium);
+                        
+                        multiColumn
+                            .Content()
+                            .Column(column =>
+                            {
+                                column.Spacing(15);
 
-                                    foreach (var textId in Enumerable.Range(0, 5))
-                                        column.Item().Text(Placeholders.Paragraph()).Justify();
-                                });
-                        });
+                                foreach (var textId in Enumerable.Range(0, 4))
+                                    column.Item().Text(Placeholders.LoremIpsum()).Justify();
+                            });
+                    });
                 });
             })
             .GenerateImages(x => "multicolumn-spacer.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });
+    }
+    
+    [Test]
+    public void BalanceHeightWithoutExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(x => x.FontSize(14));
+                    page.Margin(30);
+
+                    page.Content().MultiColumn(multiColumn =>
+                    {
+                        multiColumn.Spacing(30);
+
+                        multiColumn
+                            .Content()
+                            .Column(column =>
+                            {
+                                column.Spacing(15);
+                                
+                                foreach (var textId in Enumerable.Range(0, 5))
+                                    column.Item().Text(Placeholders.LoremIpsum()).Justify();
+                            });
+                    });
+                });
+            })
+            .GenerateImages(x => "multicolumn-balance-height-without.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });
     }
     
     [Test]
@@ -97,22 +126,21 @@ public class MultiColumnExamples
                     page.DefaultTextStyle(x => x.FontSize(14));
                     page.Margin(30);
 
-                    page.Content()
-                        .MultiColumn(multiColumn =>
-                        {
-                            multiColumn.Spacing(30);
-                            multiColumn.BalanceHeight();
+                    page.Content().MultiColumn(multiColumn =>
+                    {
+                        multiColumn.Spacing(30);
+                        multiColumn.BalanceHeight();
 
-                            multiColumn
-                                .Content()
-                                .Column(column =>
-                                {
-                                    column.Spacing(15);
-                                    
-                                    foreach (var textId in Enumerable.Range(0, 8))
-                                        column.Item().Text(Placeholders.Paragraph()).Justify();
-                                });
-                        });
+                        multiColumn
+                            .Content()
+                            .Column(column =>
+                            {
+                                column.Spacing(15);
+                                
+                                foreach (var textId in Enumerable.Range(0, 5))
+                                    column.Item().Text(Placeholders.LoremIpsum()).Justify();
+                            });
+                    });
                 });
             })
             .GenerateImages(x => "multicolumn-balance-height-with.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });

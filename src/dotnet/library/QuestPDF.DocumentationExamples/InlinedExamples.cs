@@ -27,8 +27,21 @@ public class InlinedExamples
                             inlined.BaselineMiddle();
                             inlined.AlignCenter();
                             
-                            foreach (var _ in Enumerable.Range(0, 15))
-                                inlined.Item().Compose(RandomBlock);
+                            (int Width, int Height)[] blocks =
+                            [
+                                (50, 25), (25, 75), (75, 50), (25, 25), (50, 75),
+                                (75, 25), (25, 50), (75, 75), (50, 50), (25, 75)
+                            ];
+
+                            foreach (var block in blocks)
+                            {
+                                inlined.Item()
+                                    .Width(block.Width)
+                                    .Height(block.Height)
+                                    .Border(1)
+                                    .BorderColor(Colors.LightBlue.Darken3)
+                                    .Background(Colors.LightBlue.Lighten4);
+                            }
                         });
                 });
             })
@@ -55,21 +68,24 @@ public class InlinedExamples
                             inlined.VerticalSpacing(15);
                             inlined.HorizontalSpacing(30);
                             
-                            foreach (var _ in Enumerable.Range(0, 10))
-                                inlined.Item().Compose(RandomBlock);
+                            (int Width, int Height)[] blocks =
+                            [
+                                (50, 25), (25, 75), (75, 50), (25, 25), (50, 75),
+                                (75, 25), (25, 50), (75, 75), (50, 50), (25, 75)
+                            ];
+
+                            foreach (var block in blocks)
+                            {
+                                inlined.Item()
+                                    .Width(block.Width)
+                                    .Height(block.Height)
+                                    .Border(1)
+                                    .BorderColor(Colors.LightBlue.Darken3)
+                                    .Background(Colors.LightBlue.Lighten4);
+                            }
                         });
                 });
             })
             .GenerateImages(x => "inlined-spacing.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
-    }
-    
-    private void RandomBlock(IContainer container)
-    {
-        container
-            .Width(Random.Shared.Next(1, 4) * 25)
-            .Height(Random.Shared.Next(1, 4) * 25)
-            .Border(1)
-            .BorderColor(Colors.Grey.Darken2)
-            .Background(Placeholders.BackgroundColor());
     }
 }

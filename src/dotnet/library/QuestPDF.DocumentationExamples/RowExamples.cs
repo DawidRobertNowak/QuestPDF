@@ -16,10 +16,10 @@ public class RowExamples
                 {
                     page.MinSize(new PageSize(0, 0));
                     page.MaxSize(new PageSize(1000, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
                     page.Content()
-                        .Padding(25)
                         .Width(325)
                         .Row(row =>
                         {
@@ -56,7 +56,6 @@ public class RowExamples
                     page.Margin(25);
 
                     page.Content()
-                        .Padding(25)
                         .Width(220)
                         .Height(50)
                         .Row(row =>
@@ -102,6 +101,43 @@ public class RowExamples
     }
     
     [Test]
+    public void DefaultItemHeightExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(700, 0));
+                    page.MaxSize(new PageSize(700, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
+                    page.PageColor(Colors.White);
+
+                    page.Content()
+                        .Row(row =>
+                        {
+                            row.Spacing(15);
+                            
+                            row.FlexItem()
+                                .Style(Label)
+                                .Text("This item has a longer text. It wraps onto more lines than the text next to it, so this item is the tallest one in the row.");
+                            
+                            row.FlexItem()
+                                .Style(Label)
+                                .Text("This item has a shorter text.");
+                            
+                            static IContainer Label(IContainer container) => container
+                                .Background(Colors.Grey.Lighten3)
+                                .CornerRadius(15)
+                                .Padding(15);
+                        });
+                });
+            })
+            .GenerateImages(x => "row-item-height-default.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });
+    }
+    
+    [Test]
     public void DisableUniformItemsHeightExample()
     {
         Document
@@ -122,11 +158,11 @@ public class RowExamples
                             
                             row.FlexItem()
                                 .Style(Label)
-                                .Text("Programming is both a science and an art — it demands precision, creativity, and patience. At its core, it’s about understanding how to break down complex problems into small, logical steps that a computer can execute.");
+                                .Text("This item has a longer text. It wraps onto more lines than the text next to it, so this item is the tallest one in the row.");
                             
                             row.FlexItem()
                                 .Style(Label)
-                                .Text("Programming is the art of turning ideas into logic, logic into code, and code into something that solves real problems.");
+                                .Text("This item has a shorter text.");
                             
                             static IContainer Label(IContainer container) => container
                                 .ShrinkVertical()
@@ -136,6 +172,6 @@ public class RowExamples
                         });
                 });
             })
-            .GenerateImages(x => "row-uniform-height-enabled.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });
+            .GenerateImages(x => "row-item-height-shrink-vertical.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.High, RasterDpi = 144 });
     }
 }
