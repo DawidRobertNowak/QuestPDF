@@ -18,30 +18,29 @@ public class LayersExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
                     
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Item().PaddingBottom(15).Text("Proposed Business Card Design:").Bold();
-                            
-                            column.Item()
-                                .AspectRatio(4 / 3f)
-                                .Layers(layers =>
-                                {
-                                    layers.Layer().Image("Resources/card-background.jpg").Stretch();
+                    page.Content().Column(column =>
+                    {
+                        column.Item().PaddingBottom(15).Text("Proposed Business Card Design:").Bold();
+                        
+                        column.Item()
+                            .AspectRatio(4 / 3f)
+                            .Layers(layers =>
+                            {
+                                layers.Layer().Image("Resources/card-background.jpg").Stretch();
 
-                                    layers.PrimaryLayer()
-                                        .OffsetY(75)
-                                        .Column(innerColumn =>
-                                        {
-                                            innerColumn.Item()
-                                                .AlignCenter()
-                                                .Text("Horizon Ventures")
-                                                .Bold().FontSize(32).FontColor(Colors.Blue.Darken2);
+                                layers.PrimaryLayer()
+                                    .OffsetY(75)
+                                    .Column(innerColumn =>
+                                    {
+                                        innerColumn.Item()
+                                            .AlignCenter()
+                                            .Text("Horizon Ventures")
+                                            .Bold().FontSize(32).FontColor(Colors.Blue.Darken2);
 
-                                            innerColumn.Item().AlignCenter().Text("Your journey begins here");
-                                        });
-                                });
-                        });
+                                        innerColumn.Item().AlignCenter().Text("Your journey begins here");
+                                    });
+                            });
+                    });
                 });
             })
             .GenerateImages(x => "layers.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
@@ -59,25 +58,24 @@ public class LayersExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
                     
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Item().PaddingBottom(15).Text("Proposed Business Card Design:").Bold();
-                            
-                            column.Item()
-                                .AspectRatio(4 / 3f)
-                                .BackgroundLayer(layer => layer.Image("Resources/card-background.jpg").Stretch())
-                                .OffsetY(75)
-                                .Column(innerColumn =>
-                                {
-                                    innerColumn.Item()
-                                        .AlignCenter()
-                                        .Text("Horizon Ventures")
-                                        .Bold().FontSize(32).FontColor(Colors.Blue.Darken2);
+                    page.Content().Column(column =>
+                    {
+                        column.Item().PaddingBottom(15).Text("Proposed Business Card Design:").Bold();
+                        
+                        column.Item()
+                            .AspectRatio(4 / 3f)
+                            .BackgroundLayer(layer => layer.Image("Resources/card-background.jpg").Stretch())
+                            .OffsetY(75)
+                            .Column(innerColumn =>
+                            {
+                                innerColumn.Item()
+                                    .AlignCenter()
+                                    .Text("Horizon Ventures")
+                                    .Bold().FontSize(32).FontColor(Colors.Blue.Darken2);
 
-                                    innerColumn.Item().AlignCenter().Text("Your journey begins here");
-                                });
-                        });
+                                innerColumn.Item().AlignCenter().Text("Your journey begins here");
+                            });
+                    });
                 });
             })
             .GenerateImages(x => "layers-background.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });

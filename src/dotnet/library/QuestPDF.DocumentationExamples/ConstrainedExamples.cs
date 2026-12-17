@@ -17,23 +17,38 @@ public class ConstrainedExamples
                     page.MinSize(new PageSize(0, 0));
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
 
                     page.Content()
-                        .Width(300)
+                        .Width(400)
+                        .Border(1, Colors.LightBlue.Darken3)
                         .Padding(25)
                         .Column(column =>
                         {
-                            column.Spacing(25);
-                            
+                            column.Spacing(15);
+
                             column.Item()
+                                .AlignLeft()
                                 .MinWidth(200)
                                 .Background(Colors.Grey.Lighten3)
-                                .Text("Lorem ipsum");
-                            
+                                .Text("Short text");
+
                             column.Item()
-                                .MaxWidth(100)
+                                .AlignLeft()
+                                .MinWidth(200)
                                 .Background(Colors.Grey.Lighten3)
-                                .Text("dolor sit amet");
+                                .Text("This text is wider than 200 points");
+
+                            column.Item()
+                                .AlignLeft()
+                                .MaxWidth(200)
+                                .Background(Colors.Grey.Lighten3)
+                                .Text("Short text");
+
+                            column.Item()
+                                .MaxWidth(200)
+                                .Background(Colors.Grey.Lighten3)
+                                .Text("This text is wider than 200 points");
                         });
                 });
             })
@@ -49,15 +64,42 @@ public class ConstrainedExamples
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.MaxSize(new PageSize(650, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
 
                     page.Content()
-                        .Width(300)
+                        .Height(250)
+                        .Border(1, Colors.LightBlue.Darken3)
                         .Padding(25)
-                        .Height(100)
-                        .AspectRatio(2f, AspectRatioOption.FitHeight)
-                        .Background(Colors.Grey.Lighten1);
+                        .Row(row =>
+                        {
+                            row.Spacing(15);
+
+                            row.FlexItem()
+                                .AlignTop()
+                                .MinHeight(100)
+                                .Background(Colors.Grey.Lighten3)
+                                .Text("Short text");
+
+                            row.FlexItem()
+                                .AlignTop()
+                                .MinHeight(100)
+                                .Background(Colors.Grey.Lighten3)
+                                .Text("This long text needs more than 100 points of height");
+
+                            row.FlexItem()
+                                .AlignTop()
+                                .MaxHeight(100)
+                                .Background(Colors.Grey.Lighten3)
+                                .Text("Short text");
+
+                            row.FlexItem()
+                                // no AlignTop()
+                                .MaxHeight(100)
+                                .Background(Colors.Grey.Lighten3)
+                                .Text("Stretched by the row");
+                        });
                 });
             })
             .GenerateImages(x => "height.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
