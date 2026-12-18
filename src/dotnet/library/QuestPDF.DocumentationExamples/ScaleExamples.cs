@@ -16,27 +16,40 @@ public class ScaleExamples
                 {
                     page.MinSize(new PageSize(0, 0));
                     page.MaxSize(new PageSize(1000, 1000));
+                    page.Margin(25);
                     page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
-                        .Width(350)
-                        .Padding(25)
                         .Column(column =>
                         {
                             column.Spacing(10);
-                            
-                            var scales = new[] { 0.75f, 1f, 1.25f, 1.5f };
 
-                            foreach (var scale in scales)
-                            {
-                                column
-                                    .Item()
-                                    .Background(Colors.Grey.Lighten3)
-                                    .Scale(scale)
-                                    .Padding(10)
-                                    .Text($"Content scale: {scale}")
-                                    .FontSize(20);
-                            }
+                            column.Item()
+                                .AlignLeft()
+                                .Background(Colors.Grey.Lighten2)
+                                .Padding(10)
+                                .Text("Sample text");
+
+                            column.Item()
+                                .AlignLeft()
+                                .Background(Colors.Grey.Lighten2)
+                                .Scale(1.5f)
+                                .Padding(10)
+                                .Text("Sample text");
+
+                            column.Item()
+                                .AlignLeft()
+                                .Background(Colors.Grey.Lighten2)
+                                .ScaleHorizontal(1.5f)
+                                .Padding(10)
+                                .Text("Sample text");
+
+                            column.Item()
+                                .AlignLeft()
+                                .Background(Colors.Grey.Lighten2)
+                                .ScaleVertical(1.5f)
+                                .Padding(10)
+                                .Text("Sample text");
                         });
                 });
             })

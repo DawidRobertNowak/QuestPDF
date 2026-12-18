@@ -15,37 +15,64 @@ public class RotateExamples
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(500, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.MaxSize(new PageSize(400, 1000));
                     page.Margin(25);
+                    page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
                         .Row(row =>
                         {
                             row.AutoItem()
+                                .Background(Colors.LightBlue.Darken3)
                                 .RotateLayoutCounterclockwise()
+                                .Padding(5)
                                 .AlignCenter()
                                 .Text("Definition")
-                                .Bold().FontColor(Colors.Blue.Darken2);
-                            
-                            row.AutoItem()
-                                .PaddingHorizontal(15)
-                                .LineVertical(2).LineColor(Colors.Blue.Medium);
-                            
+                                .FontColor(Colors.White);
+
                             row.FlexItem()
-                                .Background(Colors.Blue.Lighten5)
+                                .Background(Colors.Grey.Lighten2)
                                 .Padding(15)
-                                .Text(text =>
-                                {
-                                    text.Span("A variable").Bold();
-                                    text.Span(" is a named storage location in memory that holds a value which can be modified during program execution.");
-                                });
+                                .Text("A variable is a named storage location in memory that holds a value.");
                         });
                 });
             })
             .GenerateImages(x => "rotate-layout.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
+    [Test]
+    public void RotateLayoutWithoutExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(0, 0));
+                    page.MaxSize(new PageSize(400, 1000));
+                    page.Margin(25);
+                    page.DefaultTextStyle(x => x.FontSize(20));
+
+                    page.Content()
+                        .Row(row =>
+                        {
+                            row.AutoItem()
+                                .Background(Colors.LightBlue.Darken3)
+                                .Padding(5)
+                                .AlignCenter()
+                                .Text("Definition")
+                                .FontColor(Colors.White);
+
+                            row.FlexItem()
+                                .Background(Colors.Grey.Lighten2)
+                                .Padding(15)
+                                .Text("A variable is a named storage location in memory that holds a value.");
+                        });
+                });
+            })
+            .GenerateImages(x => "rotate-layout-without.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+
     [Test]
     public void RotateAngleExample()
     {
@@ -56,30 +83,16 @@ public class RotateExamples
                 {
                     page.MinSize(new PageSize(0, 0));
                     page.MaxSize(new PageSize(1000, 1000));
+                    page.Margin(40);
+                    page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
+                        .Border(1, Colors.LightBlue.Darken3)
+                        .ZIndex(1) // puts the border behind the grey box
+                        .Rotate(15)
                         .Background(Colors.Grey.Lighten2)
-                        .Padding(25)
-                        .Row(row =>
-                        {
-                            row.Spacing(25);
-                            
-                            AddIcon(0);
-                            AddIcon(30);
-                            AddIcon(45);
-                            AddIcon(80);
-
-                            void AddIcon(float angle)
-                            {
-                                const float itemSize = 100;
-                                
-                                row.AutoItem()
-                                    .Width(itemSize)
-                                    .AspectRatio(1)
-                                    .Rotate(angle)
-                                    .Svg("Resources/compass.svg");
-                            }
-                        });
+                        .Padding(20)
+                        .Text("Rotated content");
                 });
             })
             .GenerateImages(x => "rotate-angle.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });

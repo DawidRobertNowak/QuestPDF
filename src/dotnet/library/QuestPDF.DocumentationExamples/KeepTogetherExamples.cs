@@ -1,74 +1,81 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace QuestPDF.DocumentationExamples;
 
 public class KeepTogetherExamples
 {
     [Test]
-    public void EnabledExample()
+    public void WithoutExample()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A5);
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
                     page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(30);
-                    
+
                     page.Content()
                         .Column(column =>
                         {
-                            column.Item().Height(400).Background(Colors.Grey.Lighten3);
-                            column.Item().Height(30);
+                            column.Spacing(20);
 
-                            column.Item()
-                                .KeepTogether()
-                                .Text(text =>
-                                {
-                                    text.ParagraphSpacing(15);
-                                    
-                                    text.Span("Optimizing Content Placement").Bold().FontColor(Colors.Blue.Darken2).FontSize(24);
-                                    text.Span("\n");
-                                    text.Span("By carefully determining where to place a page break, you can avoid awkward text separations and maintain readability. Thoughtful formatting improves the overall user experience, making complex topics easier to digest.");
-                                });
-                        }); 
-                });
-            })
-            .GeneratePdf("keep-together-enabled.pdf");
-    }
-    
-    [Test]
-    public void DisabledExample()
-    {
-        Document
-            .Create(document =>
-            {
-                document.Page(page =>
-                {
-                    page.Size(PageSizes.A5);
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(30);
-                    
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Item().Height(400).Background(Colors.Grey.Lighten3);
-                            column.Item().Height(30);
-
-                            column.Item()
-                                .Text(text =>
-                                {
-                                    text.ParagraphSpacing(15);
-                                    
-                                    text.Span("Optimizing Content Placement").Bold().FontColor(Colors.Blue.Darken2).FontSize(24);
-                                    text.Span("\n");
-                                    text.Span("By carefully determining where to place a page break, you can avoid awkward text separations and maintain readability. Thoughtful formatting improves the overall user experience, making complex topics easier to digest.");
-                                });
+                            foreach (var chapter in Enumerable.Range(1, 3))
+                            {
+                                column.Item()
+                                    .Background(Colors.LightBlue.Lighten5)
+                                    .Padding(15)
+                                    .Column(inner =>
+                                    {
+                                        inner.Item()
+                                            .Text($"Chapter {chapter}")
+                                            .FontSize(50).Bold();
+                                        inner.Item().Text(Placeholders.LoremIpsum());
+                                    });
+                            }
                         });
                 });
             })
-            .GeneratePdf("keep-together-disabled.pdf");
+            .GenerateImages(x => $"keep-together-without-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
+    }
+
+    [Test]
+    public void Example()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(20));
+
+                    page.Content()
+                        .Column(column =>
+                        {
+                            column.Spacing(20);
+
+                            foreach (var chapter in Enumerable.Range(1, 3))
+                            {
+                                column.Item()
+                                    .KeepTogether()
+                                    .Background(Colors.LightBlue.Lighten5)
+                                    .Padding(15)
+                                    .Column(inner =>
+                                    {
+                                        inner.Item()
+                                            .Text($"Chapter {chapter}")
+                                            .FontSize(50).Bold();
+                                        inner.Item().Text(Placeholders.LoremIpsum());
+                                    });
+                            }
+                        });
+                });
+            })
+            .GenerateImages(x => $"keep-together-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
 }

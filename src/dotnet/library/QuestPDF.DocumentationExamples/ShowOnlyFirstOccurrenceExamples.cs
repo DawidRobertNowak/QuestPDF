@@ -14,51 +14,37 @@ public class ShowOnlyFirstOccurrenceExamples
             {
                 document.Page(page =>
                 {
-                    page.Size(350, 500);
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
 
                     page.Content()
-                        .RepeatingHeader(header => header.Column(column =>
-                        {
-                            column.Item()
-                                .ShowOnlyFirstOccurrence()
-                                .Row(row =>
-                                {
-                                    row.FixedItem(80).AspectRatio(4 / 3f).Placeholder();
-                                    row.FixedItem(10);
-                                    row.FlexItem()
-                                        .AlignMiddle()
-                                        .Column(innerColumn =>
-                                        {
-                                            innerColumn.Item().Text("Invoice #1234").FontSize(24).Bold();
-                                            innerColumn.Item().Text($"Generated on {DateTime.Now:d}").FontSize(16).Light();
-                                        });
-                                });
-
-                            column.Item()
-                                .SkipFirstOccurrence()
-                                .Text("Invoice #1234").FontSize(24).Bold();
-                        }))
-                        // generate dummy content
-                        .PaddingTop(15)
-                        .ExtendHorizontal()
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
-
-                            foreach (var i in Enumerable.Range(1, 15))
+                        .RepeatingHeader(header => header
+                            .PaddingBottom(20)
+                            .Column(column =>
                             {
+                                column.Item().Text("Invoice #1234")
+                                    .FontSize(45).Bold();
+
                                 column.Item()
-                                    .Height(30)
-                                    .Background(Colors.Grey.Lighten3)
-                                    .AlignCenter()
-                                    .AlignMiddle()
-                                    .Text($"{i}");
+                                    .ShowOnlyFirstOccurrence()
+                                    .PaddingTop(10)
+                                    .Text("Issued on 5 March 2026\nDue in 14 days")
+                                    .FontColor(Colors.LightBlue.Darken2);
+                            }))
+                        .ExtendHorizontal()
+                        .Column(list =>
+                        {
+                            foreach (var number in Enumerable.Range(1, 20))
+                            {
+                                list.Item()
+                                    .Background(Colors.LightBlue.Lighten5)
+                                    .Border(1).Padding(10)
+                                    .Text($"Product {number}");
                             }
                         });
                 });
             })
-            .GenerateImages(x => $"show-only-first-occurrence-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => $"show-only-first-occurrence-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
 }

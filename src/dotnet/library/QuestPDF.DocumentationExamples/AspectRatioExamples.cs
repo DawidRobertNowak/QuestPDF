@@ -26,17 +26,17 @@ public class AspectRatioExamples
 
                             row.FlexItem()
                                 .AspectRatio(1f)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("1:1");
 
                             row.FlexItem()
                                 .AspectRatio(4f / 3f)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("4:3");
 
                             row.FlexItem()
                                 .AspectRatio(16f / 9f)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("16:9");
                         });
                 });
@@ -67,7 +67,7 @@ public class AspectRatioExamples
                                 .Height(150)
                                 .Border(1, Colors.LightBlue.Darken3)
                                 .AspectRatio(2f, AspectRatioOption.Contain)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("2:1");
 
                             row.AutoItem()
@@ -75,7 +75,7 @@ public class AspectRatioExamples
                                 .Height(150)
                                 .Border(1, Colors.LightBlue.Darken3)
                                 .AspectRatio(1f / 2f, AspectRatioOption.Contain)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("1:2");
                         });
                 });

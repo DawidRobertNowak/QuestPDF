@@ -17,7 +17,7 @@ public class InlinedExamples
                     page.ContinuousSize(450);
 
                     page.Content()
-                        .Background(Colors.Grey.Lighten3)
+                        .Background(Colors.Grey.Lighten2)
                         .Padding(25)
                         .Border(1)
                         .Background(Colors.White)
@@ -59,7 +59,7 @@ public class InlinedExamples
                     page.ContinuousSize(450);
 
                     page.Content()
-                        .Background(Colors.Grey.Lighten3)
+                        .Background(Colors.Grey.Lighten2)
                         .Padding(25)
                         .Border(1)
                         .Background(Colors.White)

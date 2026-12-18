@@ -14,20 +14,39 @@ public class AlignmentExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.Size(300, 150);
+                    page.Margin(20);
                     page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
-                        .Width(300)
-                        .Height(300)
-                        .AlignBottom()
                         .AlignCenter()
+                        .AlignMiddle()
                         .Background(Colors.Grey.Lighten2)
                         .Padding(10)
-                        .Text("Lorem ipsum");
+                        .Text("Sample text");
                 });
             })
             .GenerateImages(x => "alignment.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+
+    [Test]
+    public void WithoutExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(300, 150);
+                    page.Margin(20);
+                    page.DefaultTextStyle(x => x.FontSize(20));
+
+                    page.Content()
+                        .Background(Colors.Grey.Lighten2)
+                        .Padding(10)
+                        .Text("Sample text");
+                });
+            })
+            .GenerateImages(x => "alignment-without.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }

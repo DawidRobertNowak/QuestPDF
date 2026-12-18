@@ -128,7 +128,7 @@ public class RowExamples
                                 .Text("This item has a shorter text.");
                             
                             static IContainer Label(IContainer container) => container
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .CornerRadius(15)
                                 .Padding(15);
                         });
@@ -166,7 +166,7 @@ public class RowExamples
                             
                             static IContainer Label(IContainer container) => container
                                 .ShrinkVertical()
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .CornerRadius(15)
                                 .Padding(15);
                         });

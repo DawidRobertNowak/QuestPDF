@@ -14,26 +14,38 @@ public class FlipExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(350, 0));
-                    page.MaxSize(new PageSize(350, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.MinSize(new PageSize(300, 0));
+                    page.MaxSize(new PageSize(300, 1000));
                     page.Margin(25);
+                    page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
                         .Column(column =>
                         {
-                            column.Spacing(15);
+                            column.Spacing(10);
 
                             column.Item()
-                                .Text("Read the message below by putting a mirror on the right side of the screen.");
-                            
-                            column.Item()
-                                .AlignLeft()
-                                .Background(Colors.Red.Lighten5)
+                                .Background(Colors.Grey.Lighten2)
                                 .Padding(10)
+                                .Text("Sample text");
+
+                            column.Item()
+                                .Background(Colors.Grey.Lighten2)
                                 .FlipHorizontal()
-                                .Text("This is a secret message.")
-                                .FontColor(Colors.Red.Darken2);
+                                .Padding(10)
+                                .Text("Sample text");
+
+                            column.Item()
+                                .Background(Colors.Grey.Lighten2)
+                                .FlipVertical()
+                                .Padding(10)
+                                .Text("Sample text");
+
+                            column.Item()
+                                .Background(Colors.Grey.Lighten2)
+                                .FlipOver()
+                                .Padding(10)
+                                .Text("Sample text");
                         });
                 });
             })

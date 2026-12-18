@@ -20,7 +20,7 @@ public class UnconstrainedExamples
                     page.Margin(40);
 
                     page.Content()
-                        .Background(Colors.Grey.Lighten3)
+                        .Background(Colors.Grey.Lighten2)
                         .Padding(20)
                         .Column(column =>
                         {
@@ -55,7 +55,7 @@ public class UnconstrainedExamples
                     page.Margin(40);
 
                     page.Content()
-                        .Background(Colors.Grey.Lighten3)
+                        .Background(Colors.Grey.Lighten2)
                         .Padding(20)
                         .Column(column =>
                         {

@@ -15,19 +15,20 @@ public class OffsetExamples
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(400, 1000));
+                    page.MaxSize(new PageSize(1000, 1000));
+                    page.Margin(25);
+                    page.MarginRight(50);
+                    page.MarginBottom(40);
                     page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
-                        .Padding(50)
-                        .Background(Colors.Blue.Lighten3)
+                        .Border(1, Colors.LightBlue.Darken3)
+                        .ZIndex(1) // puts the border behind the grey box
                         .OffsetX(25)
-                        .OffsetY(25)
-                        .Border(4)
-                        .BorderColor(Colors.Blue.Darken2)
-                        .Padding(50)
-                        .Text("Moved content")
-                        .FontSize(25);
+                        .OffsetY(15)
+                        .Background(Colors.Grey.Lighten2)
+                        .Padding(30)
+                        .Text("Moved content");
                 });
             })
             .GenerateImages(x => "offset.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });

@@ -7,6 +7,63 @@ namespace QuestPDF.DocumentationExamples;
 public class RepeatExamples
 {
     [Test]
+    public void WithoutExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(29));
+
+                    page.Content()
+                        .Column(column =>
+                        {
+                            var terms = new[]
+                            {
+                                ("Algorithm",
+                                    "A precise set of instructions for solving "
+                                    + "a problem or performing a computation."),
+                                ("Bug",
+                                    "An error or flaw in a program that causes it "
+                                    + "to produce incorrect or unexpected results."),
+                                ("Variable",
+                                    "A named storage location in memory that holds "
+                                    + "a value, which can change during execution."),
+                                ("Compilation",
+                                    "The process of transforming source code into "
+                                    + "machine code that a computer can execute."),
+                                ("Function",
+                                    "A reusable block of code that performs a "
+                                    + "specific task and can return a result.")
+                            };
+
+                            column.Item().PaddingBottom(20)
+                                .Text("Terms and their definitions:").Bold();
+
+                            foreach (var (term, definition) in terms)
+                            {
+                                column.Item().Row(row =>
+                                {
+                                    row.FlexItem(2)
+                                        .Background(Colors.LightBlue.Lighten5)
+                                        .Border(1).Padding(10)
+                                        .Text(term);
+
+                                    row.FlexItem(3)
+                                        .Border(1).Padding(10)
+                                        .Text(definition);
+                                });
+                            }
+                        });
+                });
+            })
+            .GenerateImages(x => $"repeat-without-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
+    }
+
+    [Test]
     public void Example()
     {
         Document
@@ -14,44 +71,53 @@ public class RepeatExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(600, 0));
-                    page.MaxSize(new PageSize(600, 600));
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
-
-                    var terms = new[]
-                    {
-                        ("Algorithm", "A precise set of instructions that defines a process for solving a specific problem or performing a computation. Algorithms are the foundation of programming and are used to optimize tasks efficiently."),
-                        ("Bug", "An error, flaw, or unintended behavior in a program that causes it to produce incorrect or unexpected results. Debugging is the process of identifying, analyzing, and fixing these issues to improve software reliability."),
-                        ("Variable", "A named storage location in memory that holds a value, which can be modified during program execution. Variables make code dynamic and flexible by allowing data manipulation and retrieval."),
-                        ("Compilation", "The process of transforming human-readable source code into machine code (binary instructions) that a computer can execute. This process is performed by a compiler and often includes syntax checks, optimizations, and linking dependencies.")
-                    };
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(29));
 
                     page.Content()
-                        .RepeatingHeader(header => header.Text("Terms and their definitions:").Bold())
-                        .PaddingTop(15)
                         .Column(column =>
                         {
-                            foreach (var term in terms)
+                            var terms = new[]
+                            {
+                                ("Algorithm",
+                                    "A precise set of instructions for solving "
+                                    + "a problem or performing a computation."),
+                                ("Bug",
+                                    "An error or flaw in a program that causes it "
+                                    + "to produce incorrect or unexpected results."),
+                                ("Variable",
+                                    "A named storage location in memory that holds "
+                                    + "a value, which can change during execution."),
+                                ("Compilation",
+                                    "The process of transforming source code into "
+                                    + "machine code that a computer can execute."),
+                                ("Function",
+                                    "A reusable block of code that performs a "
+                                    + "specific task and can return a result.")
+                            };
+
+                            column.Item().PaddingBottom(20)
+                                .Text("Terms and their definitions:").Bold();
+
+                            foreach (var (term, definition) in terms)
                             {
                                 column.Item().Row(row =>
                                 {
                                     row.FlexItem(2)
-                                        .Border(1)
-                                        .Background(Colors.Grey.Lighten3)
-                                        .Padding(15)
+                                        .Background(Colors.LightBlue.Lighten5)
+                                        .Border(1).Padding(10)
                                         .Repeat()
-                                        .Text(term.Item1);
+                                        .Text(term);
 
                                     row.FlexItem(3)
-                                        .Border(1)
-                                        .Padding(15)
-                                        .Text(term.Item2);
+                                        .Border(1).Padding(10)
+                                        .Text(definition);
                                 });
                             }
                         });
                 });
             })
-            .GenerateImages(x => $"repeat-with-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => $"repeat-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
 }

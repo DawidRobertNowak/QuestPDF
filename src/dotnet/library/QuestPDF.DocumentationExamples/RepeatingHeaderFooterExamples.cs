@@ -20,7 +20,7 @@ public class RepeatingHeaderFooterExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
-                        .Background(Colors.Grey.Lighten3)
+                        .Background(Colors.Grey.Lighten2)
                         .Padding(15)
                         .RepeatingHeader(header => header
                             .DefaultTextStyle(x => x.Bold())

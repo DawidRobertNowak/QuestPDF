@@ -30,24 +30,24 @@ public class ConstrainedExamples
                             column.Item()
                                 .AlignLeft()
                                 .MinWidth(200)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("Short text");
 
                             column.Item()
                                 .AlignLeft()
                                 .MinWidth(200)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("This text is wider than 200 points");
 
                             column.Item()
                                 .AlignLeft()
                                 .MaxWidth(200)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("Short text");
 
                             column.Item()
                                 .MaxWidth(200)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("This text is wider than 200 points");
                         });
                 });
@@ -79,25 +79,25 @@ public class ConstrainedExamples
                             row.FlexItem()
                                 .AlignTop()
                                 .MinHeight(100)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("Short text");
 
                             row.FlexItem()
                                 .AlignTop()
                                 .MinHeight(100)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("This long text needs more than 100 points of height");
 
                             row.FlexItem()
                                 .AlignTop()
                                 .MaxHeight(100)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("Short text");
 
                             row.FlexItem()
                                 // no AlignTop()
                                 .MaxHeight(100)
-                                .Background(Colors.Grey.Lighten3)
+                                .Background(Colors.Grey.Lighten2)
                                 .Text("Stretched by the row");
                         });
                 });

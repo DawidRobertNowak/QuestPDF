@@ -7,81 +7,77 @@ namespace QuestPDF.DocumentationExamples;
 public class EnsureSpaceExamples
 {
     [Test]
-    public void EnabledExample()
+    public void WithoutExample()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A5);
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(30);
-                    
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(30));
+
                     page.Content()
                         .Column(column =>
                         {
-                            column.Item().Height(400).Background(Colors.Grey.Lighten3);
-                            column.Item().Height(30); 
-                            
-                            column.Item()
-                                .EnsureSpace(100)
-                                .Table(table =>
-                                {
-                                    table.Columns(columns =>
-                                    {
-                                        columns.Fixed(40);
-                                        columns.Flex();
-                                    });
+                            column.Spacing(20);
 
-                                    foreach (var i in Enumerable.Range(1, 12))
+                            column.Item().Text("Chapter 1").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+
+                            column.Item()
+                                .Background(Colors.LightBlue.Lighten5)
+                                .Column(list =>
+                                {
+                                    foreach (var number in Enumerable.Range(1, 10))
                                     {
-                                        table.Cell().Text($"{i}.");
-                                        table.Cell().ShowEntire().Text(Placeholders.Sentence());
+                                        list.Item()
+                                            .Border(1).Padding(10)
+                                            .Text($"Product {number}");
                                     }
                                 });
                         });
                 });
             })
-            .GeneratePdf("ensure-space-enabled.pdf");
+            .GenerateImages(x => $"ensure-space-without-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
-    
+
     [Test]
-    public void DisabledExample()
+    public void Example()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A5);
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(30);
-                    
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(30));
+
                     page.Content()
                         .Column(column =>
                         {
-                            column.Item().Height(400).Background(Colors.Grey.Lighten3);
-                            column.Item().Height(30); 
-                            
-                            column.Item()
-                                .Table(table =>
-                                {
-                                    table.Columns(columns =>
-                                    {
-                                        columns.Fixed(40);
-                                        columns.Flex();
-                                    });
+                            column.Spacing(20);
 
-                                    foreach (var i in Enumerable.Range(1, 12))
+                            column.Item().Text("Chapter 1").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+
+                            column.Item()
+                                .EnsureSpace(200)
+                                .Background(Colors.LightBlue.Lighten5)
+                                .Column(list =>
+                                {
+                                    foreach (var number in Enumerable.Range(1, 10))
                                     {
-                                        table.Cell().Text($"{i}.");
-                                        table.Cell().Text(Placeholders.Sentence());
+                                        list.Item()
+                                            .Border(1).Padding(10)
+                                            .Text($"Product {number}");
                                     }
                                 });
                         });
                 });
             })
-            .GeneratePdf("ensure-space-disabled.pdf");
+            .GenerateImages(x => $"ensure-space-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
 }

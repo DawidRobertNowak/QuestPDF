@@ -7,28 +7,79 @@ namespace QuestPDF.DocumentationExamples;
 public class StopPagingExamples
 {
     [Test]
-    public void Example()
+    public void WithoutExample()
     {
-        const string bookDescription = "\"Master Modern C# Development\" is a comprehensive guide that takes you from the basics to advanced concepts in C# programming. Perfect for beginners and intermediate developers looking to enhance their skills with practical examples and real-world applications. Covering object-oriented programming, LINQ, asynchronous programming, and the latest .NET features, this book provides step-by-step explanations to help you write clean, efficient, and scalable code. Whether you're building desktop, web, or cloud applications, this resource equips you with the knowledge and best practices to become a confident C# developer.";
-        
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
 
                     page.Content()
-                        .Width(400)
-                        .Height(300)
-                        .StopPaging()
-                        .RepeatingHeader(header => header.Text("Book description:").Bold())
-                        .Text(bookDescription);
+                        .Column(column =>
+                        {
+                            column.Spacing(20);
+
+                            column.Item().Text("Chapter 1").FontSize(60).Bold();
+                            column.Item()
+                                .Background(Colors.LightBlue.Lighten5)
+                                .Column(list =>
+                                {
+                                    foreach (var number in Enumerable.Range(1, 15))
+                                    {
+                                        list.Item()
+                                            .Border(1).Padding(10)
+                                            .Text($"Product {number}");
+                                    }
+                                });
+
+                            column.Item().Text("Chapter 2").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+                        });
                 });
             })
-            .GeneratePdf("stop-paging-enabled.pdf");
+            .GenerateImages(x => $"stop-paging-without-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
+    }
+
+    [Test]
+    public void Example()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
+
+                    page.Content()
+                        .Column(column =>
+                        {
+                            column.Spacing(20);
+
+                            column.Item().Text("Chapter 1").FontSize(60).Bold();
+                            column.Item()
+                                .StopPaging()
+                                .Background(Colors.LightBlue.Lighten5)
+                                .Column(list =>
+                                {
+                                    foreach (var number in Enumerable.Range(1, 15))
+                                    {
+                                        list.Item()
+                                            .Border(1).Padding(10)
+                                            .Text($"Product {number}");
+                                    }
+                                });
+
+                            column.Item().Text("Chapter 2").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+                        });
+                });
+            })
+            .GenerateImages(x => $"stop-paging-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
 }

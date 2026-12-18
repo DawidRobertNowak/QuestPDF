@@ -7,6 +7,34 @@ namespace QuestPDF.DocumentationExamples;
 public class PageBreakExamples
 {
     [Test]
+    public void WithoutExample()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
+
+                    page.Content()
+                        .Column(column =>
+                        {
+                            column.Spacing(20);
+
+                            column.Item().Text("Chapter 1").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+
+                            column.Item().Text("Chapter 2").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+                        });
+                });
+            })
+            .GenerateImages(x => $"page-break-without-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
+    }
+
+    [Test]
     public void Example()
     {
         Document
@@ -14,43 +42,28 @@ public class PageBreakExamples
             {
                 document.Page(page =>
                 {
-                    page.Size(300, 450);
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
 
                     page.Content()
-                        .PaddingTop(15)
                         .Column(column =>
                         {
-                            var terms = new[]
-                            {
-                                ("Garbage Collection", "An automatic memory management feature in many programming languages that identifies and removes unused objects to free up memory, preventing memory leaks."),
-                                ("Constructor", "A special method in object-oriented programming that is automatically called when an object is created. It initializes the object's properties and sets up any necessary resources."),
-                                ("Dependency", "A software component or external library that a program relies on to function correctly. Dependencies can include third-party modules, frameworks, or system-level packages that provide additional functionality without requiring developers to write everything from scratch.")
-                            };
-                            
-                            column.Item()
-                                .Extend()
-                                .AlignCenter().AlignMiddle()
-                                .Text("Programming dictionary").FontSize(24).Bold();
-                            
-                            foreach (var term in terms)
-                            {
-                                column.Item().PageBreak();
-                                column.Item().Compose(c => TermDefinition(c, term.Item1, term.Item2));
-                            }
+                            column.Spacing(20);
 
-                            static void TermDefinition(IContainer container, string term, string definition)
-                            {
-                                container.Text(text =>
-                                {
-                                    text.Span(term).Bold().FontColor(Colors.Blue.Darken2);
-                                    text.Span($" - {definition}");
-                                });
-                            }
+                            column.Item().Text("Chapter 1").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
+
+                            column.Item()
+                                .Text("Page break used here")
+                                .FontSize(45).FontColor(Colors.LightBlue.Darken2);
+                            column.Item().PageBreak();
+
+                            column.Item().Text("Chapter 2").FontSize(60).Bold();
+                            column.Item().Text(Placeholders.LoremIpsum());
                         });
                 });
             })
-            .GeneratePdf("page-break.pdf");
+            .GenerateImages(x => $"page-break-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
 }
