@@ -9,64 +9,63 @@ public class SectionExamples
     [Test]
     public void Example()
     {
-        Document
+        var result = Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
                     page.Size(PageSizes.A5.Landscape());
-                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
+                    page.DefaultTextStyle(x => x.FontSize(20));
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Column(column =>
+                    {
+                        (string Name, string Meaning)[] terms =
+                        [
+                            ("Array",
+                                "A data structure that stores a fixed-size " +
+                                "sequence of elements, all of the same type, in a " +
+                                "contiguous block of memory. Arrays allow quick " +
+                                "access to elements using an index and are " +
+                                "commonly used to manage collections of data."),
+                            ("Bit",
+                                "The smallest unit of data in computing, " +
+                                "representing either a 0 or a 1. Multiple bits " +
+                                "are combined to form bytes, which are used to " +
+                                "store larger data values."),
+                            ("Byte",
+                                "A unit of digital information that consists of 8 " +
+                                "bits. A byte is commonly used to store a single " +
+                                "character of text, such as a letter or a number, " +
+                                "in computer memory.")
+                        ];
+
+                        column.Item().Text("Glossary").FontSize(32);
+
+                        foreach (var term in terms)
                         {
-                            var terms = new[]
-                            {
-                                ("Bit", "The smallest unit of data in computing, representing either a 0 or a 1. Multiple bits are combined to form bytes, which are used to store larger data values."),
-                                ("Byte", "A unit of digital information that consists of 8 bits. A byte is commonly used to store a single character of text, such as a letter or a number, in computer memory."),
-                                ("Binary", "A number system that uses only two digits, 0 and 1, which are the fundamental building blocks of computer operations. Computers process and store all data in binary format, including text, images, and instructions."),
-                                ("Array", "A data structure that stores a fixed-size sequence of elements, all of the same type, in a contiguous block of memory. Arrays allow quick access to elements using an index and are commonly used to manage collections of data.")
-                            };
+                            column.Item()
+                                .SectionLink(term.Name)
+                                .Text(term.Name)
+                                .FontColor(Colors.LightBlue.Darken2)
+                                .Underline();
+                        }
 
-                            // title
-                            column.Item().Extend().AlignMiddle().AlignCenter().Text("Programming Glossary").FontSize(32).Bold();
+                        foreach (var term in terms)
+                        {
                             column.Item().PageBreak();
-                            
-                            // table of contents
-                            column.Item().PaddingBottom(25).Text("Table of Contents").FontSize(24).Bold().Underline();
-                            
-                            foreach (var term in terms)
+
+                            column.Item().Section(term.Name).Text(text =>
                             {
-                                column.Item()
-                                    .PaddingBottom(10)
-                                    .SectionLink($"term-{term}")
-                                    .Text(text =>
-                                    {
-                                        text.Span("Term ");
-                                        text.Span(term.Item1).Bold();
-                                        text.Span(" on page ");
-                                        text.BeginPageNumberOfSection($"term-{term}");
-                                    });
-                            }
-                            
-                            // content
-                            foreach (var term in terms)
-                            {
-                                column.Item().PageBreak();
-                                
-                                column.Item()
-                                    .Section($"term-{term}")
-                                    .Text(text =>
-                                    {
-                                        text.Span(term.Item1).Bold().FontColor(Colors.Blue.Darken2);
-                                        text.Span(" - ");
-                                        text.Span(term.Item2);
-                                    });
-                            }
-                        });
+                                text.Line(term.Name).FontSize(32);
+                                text.Span(term.Meaning);
+                            });
+                        }
+                    });
                 });
-            })
-            .GeneratePdf("sections.pdf");
+            });
+
+        result.GeneratePdf("section.pdf");
+        result.GenerateImages(x => $"section-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }

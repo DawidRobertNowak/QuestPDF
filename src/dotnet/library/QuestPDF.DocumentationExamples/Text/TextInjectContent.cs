@@ -19,22 +19,31 @@ public class TextInjectContent
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Text(text =>
-                        {
-                            text.Span("A unit test can either ");
-                            text.Element().PaddingBottom(-4).Height(24).Image("Resources/unit-test-completed-icon.png");
-                            text.Span(" pass").FontColor(Colors.Green.Medium);
-                            text.Span(" or ");
-                            text.Element().PaddingBottom(-4).Height(24).Image("Resources/unit-test-failed-icon.png");
-                            text.Span(" fail").FontColor(Colors.Red.Medium);
-                            text.Span(".");
-                        });
+                    page.Content().Text(text =>
+                    {
+                        text.Span("A unit test can either ");
+
+                        text.Element()
+                            .PaddingBottom(-5)
+                            .Height(24)
+                            .Image("Resources/unit-test-completed-icon.png");
+
+                        text.Span(" pass").FontColor(Colors.Green.Medium);
+                        text.Span(" or ");
+
+                        text.Element()
+                            .PaddingBottom(-5)
+                            .Height(24)
+                            .Image("Resources/unit-test-failed-icon.png");
+
+                        text.Span(" fail").FontColor(Colors.Red.Medium);
+                        text.Span(".");
+                    });
                 });
             })
             .GenerateImages(x => "text-inject-image.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void InjectSvg()
     {
@@ -48,18 +57,22 @@ public class TextInjectContent
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Text(text =>
-                        {
-                            text.Span("To synchronize your email inbox, please click the ");
-                            text.Element().PaddingBottom(-4).Height(24).Svg("Resources/mail-synchronize-icon.svg");
-                            text.Span(" icon.");
-                        });
+                    page.Content().Text(text =>
+                    {
+                        text.Span("To sync your email inbox, please click the ");
+
+                        text.Element()
+                            .PaddingBottom(-5)
+                            .Height(24)
+                            .Svg("Resources/mail-synchronize-icon.svg");
+
+                        text.Span(" icon.");
+                    });
                 });
             })
             .GenerateImages(x => "text-inject-svg.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void InjectPosition()
     {
@@ -69,29 +82,33 @@ public class TextInjectContent
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(400, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
+                    page.MaxSize(new PageSize(225, 1000));
+                    // Top, Bottom and Middle are accurate only for this font size
+                    page.DefaultTextStyle(x => x.FontSize(14));
+                    page.Margin(12);
 
-                    page.Content()
-                        .Text(text =>
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
+
+                        var values = Enum.GetValues<TextInjectedElementAlignment>();
+
+                        foreach (var alignment in values)
                         {
-                            text.Span("This ");
-    
-                            text.Element(TextInjectedElementAlignment.AboveBaseline)
-                                .Width(12).Height(12)
-                                .Background(Colors.Green.Medium);
-    
-                            text.Span(" element is positioned above the baseline, while this ");
-    
-                            text.Element(TextInjectedElementAlignment.BelowBaseline)
-                                .Width(12).Height(12)
-                                .Background(Colors.Blue.Medium);
-    
-                            text.Span(" element is positioned below the baseline.");
-                        });
+                            column.Item().Text(text =>
+                            {
+                                text.Span("Typography ");
+
+                                text.Element(alignment)
+                                    .Width(8).Height(8)
+                                    .Background(Colors.LightBlue.Medium);
+
+                                text.Span($" {alignment}");
+                            });
+                        }
+                    });
                 });
             })
-            .GenerateImages(x => "text-inject-position.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "text-inject-position.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 288 });
     }
 }

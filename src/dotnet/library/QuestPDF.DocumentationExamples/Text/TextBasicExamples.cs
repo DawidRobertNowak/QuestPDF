@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -21,7 +20,7 @@ public class TextBasicExamples
                     page.Margin(25);
 
                     page.Content()
-                        .Text("Sample text");
+                        .Text("Hello, World!");
                 });
             })
             .GenerateImages(x => "text-basic.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
@@ -40,31 +39,30 @@ public class TextBasicExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
 
-                            column.Item()
-                                .Style(Cell)
-                                .Text("Text with blue color")
-                                .FontColor(Colors.Blue.Darken1);
+                        column.Item()
+                            .Style(Cell)
+                            .Text("Text with blue color")
+                            .FontColor(Colors.LightBlue.Darken2);
 
-                            column.Item()
-                                .Style(Cell)
-                                .Text("Bold and underlined text")
-                                .Bold()
-                                .Underline();
+                        column.Item()
+                            .Style(Cell)
+                            .Text("Bold and underlined text")
+                            .Bold()
+                            .Underline();
 
-                            column.Item()
-                                .Style(Cell)
-                                .Text("Centered small text")
-                                .FontSize(12)
-                                .AlignCenter();
+                        column.Item()
+                            .Style(Cell)
+                            .Text("Centered small text")
+                            .FontSize(12)
+                            .AlignCenter();
 
-                            static IContainer Cell(IContainer container) =>
-                                container.Background(Colors.Grey.Lighten3).Padding(10);
-                        });
+                        static IContainer Cell(IContainer container) =>
+                            container.Background(Colors.Grey.Lighten2).Padding(10);
+                    });
                 });
             })
             .GenerateImages(x => "text-basic-descriptor.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
@@ -83,28 +81,26 @@ public class TextBasicExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Text(text =>
-                        {
-                            text.AlignCenter();
-
-                            text.Span("The ");
-                            text.Span("chemical formula").Underline();
-                            text.Span(" of ");
-                            text.Span("sulfuric acid").BackgroundColor(Colors.Amber.Lighten3);
-                            text.Span(" is H");
-                            text.Span("2").Subscript();
-                            text.Span("SO");
-                            text.Span("4").Subscript();
-                            text.Span(".");
-                        });
+                    page.Content().Text(text =>
+                    {
+                        text.Span("The ");
+                        text.Span("chemical formula").Underline();
+                        text.Span(" of ");
+                        text.Span("sulfuric acid")
+                            .BackgroundColor(Colors.Amber.Lighten3);
+                        text.Span(" is H");
+                        text.Span("2").Subscript();
+                        text.Span("SO");
+                        text.Span("4").Subscript();
+                        text.Span(".");
+                    });
                 });
             })
             .GenerateImages(x => "text-rich.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
     
     [Test]
-    public void StyleInheritance()
+    public void Lines()
     {
         Document
             .Create(document =>
@@ -112,66 +108,76 @@ public class TextBasicExamples
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(600, 1000));
+                    page.MaxSize(new PageSize(500, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .DefaultTextStyle(style => style.FontSize(20))
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
-                            
-                            column.Item().Text("Products").ExtraBold().Underline().DecorationThickness(2);
-                            
-                            column.Item().Text("Comments: " + Placeholders.Sentence());
-                            
-                            column.Item()
-                                .DefaultTextStyle(style => style.FontSize(14))
-                                .Table(table =>
-                                {
-                                    table.Columns(columns =>
-                                    {
-                                        columns.Fixed(30);
-                                        columns.Flex(1);
-                                        columns.Flex(2);
-                                    });
-                            
-                                    table.Header(header =>
-                                    {
-                                        header.Cell().Style(HeaderCell).Text("ID");
-                                        header.Cell().Style(HeaderCell).Text("Name");
-                                        header.Cell().Style(HeaderCell).Text("Description");
-
-                                        IContainer HeaderCell(IContainer container)
-                                        {
-                                            return container
-                                                .Background(Colors.Grey.Lighten3)
-                                                .BorderBottom(1)
-                                                .PaddingHorizontal(5)
-                                                .PaddingVertical(10)
-                                                .DefaultTextStyle(x => x.Bold().FontColor(Colors.Blue.Medium));
-                                        }
-                                    });
-
-                                    foreach (var i in Enumerable.Range(0, 5))
-                                    {
-                                        table.Cell().Style(Cell).Text(i.ToString()).Bold();
-                                        table.Cell().Style(Cell).Text(Placeholders.Label());
-                                        table.Cell().Style(Cell).Text(Placeholders.Sentence());
-                                    }
-                                
-                                    IContainer Cell(IContainer container)
-                                    {
-                                        return container.Padding(5);
-                                    }
-                                });
-                        });
+                    page.Content().Text(text =>
+                    {
+                        text.Line("Delivery address").Bold();
+                        text.Line("Emma Brown");
+                        text.Line("12 Garden Street");
+                        text.Line("London");
+                        text.EmptyLine();
+                        text.Span("Please leave the parcel at the reception.");
+                    });
                 });
             })
-            .GenerateImages(x => "text-style-inheritance.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "text-lines.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
+    [Test]
+    public void TypographyPattern()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(0, 0));
+                    page.MaxSize(new PageSize(500, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
+
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
+
+                        column.Item()
+                            .Text("Annual report")
+                            .Style(Typography.Title);
+
+                        column.Item()
+                            .Text("Revenue")
+                            .Style(Typography.Headline);
+
+                        column.Item()
+                            .Text("Online orders grew faster than in-store sales.")
+                            .Style(Typography.Normal);
+                    });
+                });
+            })
+            .GenerateImages(x => "text-typography.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+
+    public static class Typography
+    {
+        public static TextStyle Title => TextStyle
+            .Default
+            .FontSize(28)
+            .Bold();
+
+        public static TextStyle Headline => TextStyle
+            .Default
+            .FontSize(20)
+            .FontColor(Colors.LightBlue.Darken2);
+
+        public static TextStyle Normal => TextStyle
+            .Default
+            .FontSize(16)
+            .LineHeight(1.25f);
+    }
+
     [Test]
     public void PageNumber()
     {
@@ -180,29 +186,88 @@ public class TextBasicExamples
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A5);
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
 
                     page.Content()
-                        .Extend()
-                        .Placeholder();
-                    
+                        .Text(text =>
+                        {
+                            text.Line("Chapter 1").FontSize(60);
+                            text.Line(Placeholders.LoremIpsum());
+                            text.Span(Placeholders.LoremIpsum());
+                        });
+
+                    // docs-export
                     page.Footer()
-                        .PaddingTop(25)
                         .AlignCenter()
-                        .Text("3 / 10");
-                        // .Text(text =>
-                        // {
-                        //     text.CurrentPageNumber();
-                        //     text.Span(" / ");
-                        //     text.TotalPages();
-                        // });
+                        .Text(text =>
+                        {
+                            text.CurrentPageNumber();
+                            text.Span(" / ");
+                            text.TotalPages();
+                        });
                 });
             })
-            .GenerateImages(x => "text-page-number.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => $"text-page-number-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
     }
-    
+
+    [Test]
+    public void PageNumberOfSection()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.Margin(50);
+                    page.DefaultTextStyle(x => x.FontSize(28));
+
+                    page.Footer()
+                        .AlignCenter()
+                        .Text(text =>
+                        {
+                            text.CurrentPageNumber();
+                            text.Span(" / ");
+                            text.TotalPages();
+                        });
+
+                    page.Content().Column(column =>
+                    {
+                        string[] chapters = ["Introduction", "Research", "Summary"];
+
+                        column.Item().Text("Contents").FontSize(60);
+
+                        foreach (var chapter in chapters)
+                        {
+                            column.Item().Row(row =>
+                            {
+                                row.FlexItem().Text(chapter);
+
+                                row.AutoItem().Text(text =>
+                                {
+                                    text.BeginPageNumberOfSection(chapter);
+                                });
+                            });
+                        }
+
+                        foreach (var chapter in chapters)
+                        {
+                            column.Item().PageBreak();
+
+                            column.Item().Section(chapter).Text(text =>
+                            {
+                                text.Line(chapter).FontSize(60);
+                                text.Span(Placeholders.LoremIpsum());
+                            });
+                        }
+                    });
+                });
+            })
+            .GenerateImages(x => $"text-page-number-of-section-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 72 });
+    }
+
     [Test]
     public void PageNumberFormat()
     {
@@ -211,58 +276,18 @@ public class TextBasicExamples
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A5);
+                    page.MinSize(new PageSize(0, 0));
+                    page.MaxSize(new PageSize(500, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Text(text =>
-                        {
-                            text.CurrentPageNumber().Format(FormatWithLeadingZeros);
-                        });
-                    
-                    static string FormatWithLeadingZeros(int? pageNumber)
+                    page.Content().Text(text =>
                     {
-                        const int expectedLength = 3;
-                        pageNumber ??= 1;
-                        return pageNumber.Value.ToString($"D{expectedLength}");
-                    }
+                        text.Span("Page ");
+                        text.CurrentPageNumber().Format(number => $"{number:D3}");
+                    });
                 });
             })
             .GenerateImages(x => "text-page-number-format.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
-    [Test]
-    public void Hyperlink()
-    {
-        Document
-            .Create(document =>
-            {
-                document.Page(page =>
-                {
-                    page.Size(PageSizes.A6.Landscape());
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
-
-                    page.Content()
-                        .Text(text =>
-                        {
-                            var hyperlinkStyle = TextStyle.Default
-                                .FontColor(Colors.Blue.Medium)
-                                .Underline();
-        
-                            text.Span("To learn more about QuestPDF, please visit its ");
-                            text.Hyperlink("homepage", "https://www.questpdf.com/").Style(hyperlinkStyle);
-                            text.Span(", ");
-                            text.Hyperlink("GitHub repository", "https://github.com/QuestPDF/QuestPDF").Style(hyperlinkStyle);
-                            text.Span(" and ");
-                            text.Hyperlink("NuGet package page", "https://www.nuget.org/packages/QuestPDF").Style(hyperlinkStyle);
-                            text.Span(".");
-                        });
-                });
-            })
-            .GeneratePdf("text-hyperlink.pdf");
-    }
-
-    
 }

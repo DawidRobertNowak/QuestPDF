@@ -9,54 +9,60 @@ public class HyperlinkExamples
     [Test]
     public void ElementExample()
     {
-        Document
+        var result = Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.ContinuousSize(400);
+                    page.ContinuousSize(520);
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(25);
-                            
-                            column.Item()
-                                .Text("Clicking the NuGet logo will redirect you to the NuGet website.");
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(25);
 
-                            column.Item()
-                                .Width(150)
-                                .Hyperlink("https://www.nuget.org/")
-                                .Svg("Resources/nuget-logo.svg");
-                        });
+                        column.Item()
+                            .Text("Click the logo to open the NuGet website.");
+
+                        column.Item()
+                            .Width(150)
+                            .Hyperlink("https://www.nuget.org")
+                            .Svg("Resources/nuget-logo.svg");
+                    });
                 });
-            })
-            .GeneratePdf("hyperlink-element.pdf");
+            });
+
+        result.GeneratePdf("hyperlink-element.pdf");
+        result.GenerateImages(x => "hyperlink-element.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void InsideTextExample()
     {
-        Document
+        var result = Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.ContinuousSize(300);
+                    page.ContinuousSize(520);
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Text(text =>
-                        {
-                            text.Span("Click ");
-                            text.Hyperlink("here", "https://www.nuget.org/").Underline().FontColor(Colors.Blue.Darken2);
-                            text.Span(" to visit the official NuGet website.");
-                        });
+                    page.Content().Text(text =>
+                    {
+                        text.Span("To learn more, visit the ");
+
+                        text.Hyperlink("QuestPDF website", "https://www.questpdf.com")
+                            .FontColor(Colors.LightBlue.Darken2)
+                            .Underline();
+
+                        text.Span(".");
+                    });
                 });
-            })
-            .GeneratePdf("hyperlink-text.pdf");
+            });
+
+        result.GeneratePdf("hyperlink-text.pdf");
+        result.GenerateImages(x => "hyperlink-text.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }
