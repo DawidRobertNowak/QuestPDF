@@ -21,7 +21,7 @@ public class AlignmentExamples
                     page.Content()
                         .AlignCenter()
                         .AlignMiddle()
-                        .Background(Colors.Grey.Lighten2)
+                        .Background(Colors.LightBlue.Lighten4)
                         .Padding(10)
                         .Text("Sample text");
                 });
@@ -42,7 +42,7 @@ public class AlignmentExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
 
                     page.Content()
-                        .Background(Colors.Grey.Lighten2)
+                        .Background(Colors.LightBlue.Lighten4)
                         .Padding(10)
                         .Text("Sample text");
                 });

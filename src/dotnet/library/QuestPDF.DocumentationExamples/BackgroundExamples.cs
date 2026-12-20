@@ -14,104 +14,58 @@ public class BackgroundExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.MinSize(new PageSize(450, 0));
+                    page.MaxSize(new PageSize(450, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
-                    page.PageColor(Colors.White);
                     page.Margin(25);
 
-                    var colors = new[]
+                    page.Content().Column(column =>
                     {
-                        Colors.LightBlue.Darken4,
-                        Colors.LightBlue.Darken3,
-                        Colors.LightBlue.Darken2,
-                        Colors.LightBlue.Darken1,
-    
-                        Colors.LightBlue.Medium,
-    
-                        Colors.LightBlue.Lighten1,
-                        Colors.LightBlue.Lighten2,
-                        Colors.LightBlue.Lighten3,
-                        Colors.LightBlue.Lighten4,
-                        Colors.LightBlue.Lighten5,
-    
-                        Colors.LightBlue.Accent1,
-                        Colors.LightBlue.Accent2,
-                        Colors.LightBlue.Accent3,
-                        Colors.LightBlue.Accent4,
-                    };
-                    
-                    page.Content()
-                        .Height(150)
-                        .Width(420)
-                        .Row(row =>
-                        {
-                            foreach (var color in colors)
-                                row.FlexItem().Background(color);
-                        });
+                        column.Spacing(20);
+
+                        column.Item()
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Padding(15)
+                            .Text("Background, then padding");
+
+                        column.Item()
+                            .Padding(15)
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Text("Padding, then background");
+                    });
                 });
             })
-            .GenerateImages(x => "background-solid.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "background-solid.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
     }
-    
+
     [Test]
-    public void Gradient() 
+    public void Gradient()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(350, 0));
-                    page.MaxSize(new PageSize(350, 1000));
+                    page.MinSize(new PageSize(450, 0));
+                    page.MaxSize(new PageSize(450, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
-                    page.PageColor(Colors.White);
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(25);
- 
-                            column.Item()
-                                .BackgroundLinearGradient(0, [Colors.Red.Lighten2, Colors.Blue.Lighten2])
-                                .AspectRatio(2);
+                    page.Content().Row(row =>
+                    {
+                        row.Spacing(20);
 
-                            column.Item()
-                                .BackgroundLinearGradient(45, [Colors.Green.Lighten2, Colors.LightGreen.Lighten2, Colors.Yellow.Lighten2])
-                                .AspectRatio(2);
-                            
-                            column.Item()
-                                .BackgroundLinearGradient(90, [Colors.Yellow.Lighten2, Colors.Amber.Lighten2, Colors.Orange.Lighten2])
-                                .AspectRatio(2);
-                        });
+                        Color[] colors = [Colors.LightBlue.Lighten4, Colors.Indigo.Darken4];
+
+                        foreach (var angle in new[] { 0, 45, 90 })
+                            row.FlexItem()
+                                .BackgroundLinearGradient(angle, colors)
+                                .AspectRatio(1)
+                                .Padding(10)
+                                .Text($"{angle}°");
+                    });
                 });
             })
-            .GenerateImages(x => "background-gradient.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
-    }
-    
-    [Test]
-    public void RoundedCorners() 
-    {
-        Document
-            .Create(document =>
-            {
-                document.Page(page =>
-                {   
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(20));
-                    page.PageColor(Colors.White);
-                    page.Margin(25);
-
-                    page.Content()
-                        .Shrink()
-                        .Background(Colors.Grey.Lighten2)
-                        .CornerRadius(25)
-                        .Padding(25)
-                        .Text("Content with rounded corners");
-                });
-            })
-            .GenerateImages(x => "background-rounded-corners.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "background-gradient.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
     }
 }
