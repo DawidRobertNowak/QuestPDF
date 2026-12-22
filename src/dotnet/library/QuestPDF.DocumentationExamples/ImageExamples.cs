@@ -9,44 +9,38 @@ namespace QuestPDF.DocumentationExamples;
 public class ImageExamples
 {
     [Test]
-    public void Example()
+    public void ImageSize()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(400, 1000));
+                    page.ContinuousSize(450);
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Row(row =>
+                    {
+                        row.Spacing(20);
+
+                        row.FlexItem().Column(column =>
                         {
-                            column.Spacing(10);
-
-                            column.Item().Text("My photo gallery:").Bold();
-
-                            column.Item().Row(row =>
-                            {
-                                row.Spacing(10);
-                                row.FlexItem().Image("Resources/Photos/photo-gallery-1.jpg");
-                                row.FlexItem().Image("Resources/Photos/photo-gallery-2.jpg");
-                            });
-
-                            column.Item().Row(row =>
-                            {
-                                row.Spacing(10);
-                                row.FlexItem().Image("Resources/Photos/photo-gallery-3.jpg");
-                                row.FlexItem().Image("Resources/Photos/photo-gallery-4.jpg");
-                            });
+                            column.Item().Text("Without a size");
+                            column.Item().Image("Resources/checkbox.png");
                         });
+
+                        row.FlexItem().Column(column =>
+                        {
+                            column.Item().Text("With a set width");
+                            column.Item().Width(40).Image("Resources/checkbox.png");
+                        });
+                    });
                 });
             })
-            .GenerateImages(x => "image-example.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "image-size.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void ImageScaling()
     {
@@ -55,82 +49,79 @@ public class ImageExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1500));
+                    page.ContinuousSize(600);
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Inlined(inlined =>
+                    {
+                        inlined.Spacing(20);
+
+                        inlined.Item().Width(265).Column(column =>
                         {
-                            column.Item().PaddingBottom(5).Text("FitWidth").Bold();
+                            column.Item().Text("FitWidth");
                             column.Item()
-                                .Width(200)
-                                .Height(150)
-                                .Border(4)
-                                .BorderColor(Colors.Red.Medium)
+                                .Height(200)
+                                .Border(2, Colors.LightBlue.Darken3)
                                 .Image("Resources/Photos/photo.jpg")
                                 .FitWidth();
+                        });
 
-                            column.Item().Height(15);
-
-                            column.Item().PaddingBottom(5).Text("FitHeight").Bold();
+                        inlined.Item().Width(265).Column(column =>
+                        {
+                            column.Item().Text("FitHeight");
                             column.Item()
-                                .Width(200)
-                                .Height(100)
-                                .Border(4)
-                                .BorderColor(Colors.Red.Medium)
+                                .Height(140)
+                                .Border(2, Colors.LightBlue.Darken3)
                                 .Image("Resources/Photos/photo.jpg")
                                 .FitHeight();
-                            
-                            column.Item().Height(15);
+                        });
 
-                            column.Item().PaddingBottom(5).Text("Contain 1").Bold();
+                        inlined.Item().Width(265).Column(column =>
+                        {
+                            column.Item().Text("Contain");
                             column.Item()
-                                .Width(200)
-                                .Height(100)
-                                .Border(4)
-                                .BorderColor(Colors.Red.Medium)
+                                .Height(200)
+                                .Border(2, Colors.LightBlue.Darken3)
                                 .Image("Resources/Photos/photo.jpg")
                                 .Contain();
-                            
-                            column.Item().Height(15);
-                            
-                            column.Item().PaddingBottom(5).Text("Contain 2").Bold();
+                        });
+
+                        inlined.Item().Width(265).Column(column =>
+                        {
+                            column.Item().Text("Contain");
                             column.Item()
-                                .Width(200)
-                                .Height(150)
-                                .Border(4)
-                                .BorderColor(Colors.Red.Medium)
+                                .Height(140)
+                                .Border(2, Colors.LightBlue.Darken3)
                                 .Image("Resources/Photos/photo.jpg")
                                 .Contain();
-                            
-                            column.Item().Height(15);
+                        });
 
-                            column.Item().PaddingBottom(5).Text("Cover").Bold();
+                        inlined.Item().Width(265).Column(column =>
+                        {
+                            column.Item().Text("Cover");
                             column.Item()
-                                .Width(200)
-                                .Height(50)
-                                .Border(4)
-                                .BorderColor(Colors.Red.Medium)
+                                .Height(90)
+                                .Border(2, Colors.LightBlue.Darken3)
                                 .Image("Resources/Photos/photo.jpg")
                                 .Cover();
-                            
-                            column.Item().Height(15);
+                        });
 
-                            column.Item().PaddingBottom(5).Text("Stretch").Bold();
+                        inlined.Item().Width(265).Column(column =>
+                        {
+                            column.Item().Text("Stretch");
                             column.Item()
-                                .Width(200)
-                                .Height(50)
-                                .Border(4)
-                                .BorderColor(Colors.Red.Medium)
+                                .Height(90)
+                                .Border(2, Colors.LightBlue.Darken3)
                                 .Image("Resources/Photos/photo.jpg")
                                 .Stretch();
                         });
+                    });
                 });
             })
-            .GenerateImages(x => "image-scaling.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "image-scaling.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void DpiSetting()
     {
