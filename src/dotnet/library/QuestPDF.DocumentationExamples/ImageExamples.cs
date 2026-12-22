@@ -312,21 +312,19 @@ public class ImageExamples
             {
                 document.Page(page =>
                 {
-                    page.ContinuousSize(250);
-                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.ContinuousSize(300);
                     page.Margin(25);
-                    
-                    var svgContent = File.ReadAllText("Resources/pdf-icon.svg");
-                    
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Item().Text("The classic PDF icon looks like this:").Bold();
-                            column.Item().Height(15);
-                            column.Item().Svg(svgContent);
-                        });
+
+                    page.Content().Row(row =>
+                    {
+                        row.Spacing(20);
+
+                        row.AutoItem().Width(25).Svg("Resources/questpdf-icon.svg");
+                        row.AutoItem().Width(50).Svg("Resources/questpdf-icon.svg");
+                        row.AutoItem().Width(100).Svg("Resources/questpdf-icon.svg");
+                    });
                 });
             })
-            .GenerateImages(x => "image-svg.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GenerateImages(x => "image-svg.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
     }
 }
