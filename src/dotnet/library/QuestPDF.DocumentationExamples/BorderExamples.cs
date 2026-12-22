@@ -73,7 +73,7 @@ public class BorderExamples
 
                     page.Content()
                         .BorderBottom(3)
-                        .BorderColor(Colors.LightBlue.Darken3)
+                        .BorderColor(Colors.LightBlue.Darken2)
                         .PaddingBottom(5)
                         .Text("Heading with a bottom border");
                 });
@@ -130,26 +130,26 @@ public class BorderExamples
                     {
                         row.Spacing(40);
 
-                        var color = Colors.LightBlue.Darken3.WithAlpha(0.5f);
+                        var color = Colors.LightBlue.Medium.WithAlpha(0.4f);
 
                         row.FlexItem()
                             .Border(16, color)
                             .BorderAlignmentInside()
-                            .Background(Colors.Grey.Lighten2)
+                            .Background(Colors.Grey.Medium)
                             .Padding(25)
                             .Text("Inside");
 
                         row.FlexItem()
                             .Border(16, color)
                             .BorderAlignmentMiddle()
-                            .Background(Colors.Grey.Lighten2)
+                            .Background(Colors.Grey.Medium)
                             .Padding(25)
                             .Text("Middle");
 
                         row.FlexItem()
                             .Border(16, color)
                             .BorderAlignmentOutside()
-                            .Background(Colors.Grey.Lighten2)
+                            .Background(Colors.Grey.Medium)
                             .Padding(25)
                             .Text("Outside");
                     });
@@ -176,6 +176,7 @@ public class BorderExamples
                         .BorderColor(Colors.LightBlue.Darken3)
                         .Container()
                         .Border(1, Colors.Grey.Medium)
+                        .BorderAlignmentInside()
                         .Padding(15)
                         .Text("Thin frame with a thick left border");
                 });
