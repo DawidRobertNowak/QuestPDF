@@ -114,11 +114,10 @@ public class TextBasicExamples
 
                     page.Content().Text(text =>
                     {
-                        text.Line("Delivery address").Bold();
-                        text.Line("Emma Brown");
-                        text.Line("12 Garden Street");
-                        text.Line("London");
-                        text.EmptyLine();
+                        text.Span("Delivery address\n").Bold();
+                        text.Span("Emma Brown\n");
+                        text.Span("12 Garden Street\n");
+                        text.Span("London\n\n");
                         text.Span("Please leave the parcel at the reception.");
                     });
                 });
@@ -193,8 +192,8 @@ public class TextBasicExamples
                     page.Content()
                         .Text(text =>
                         {
-                            text.Line("Chapter 1").FontSize(60);
-                            text.Line(Placeholders.LoremIpsum());
+                            text.Span("Chapter 1\n").FontSize(60);
+                            text.Span(Placeholders.LoremIpsum() + "\n");
                             text.Span(Placeholders.LoremIpsum());
                         });
 
@@ -258,7 +257,7 @@ public class TextBasicExamples
 
                             column.Item().Section(chapter).Text(text =>
                             {
-                                text.Line(chapter).FontSize(60);
+                                text.Span(chapter + "\n").FontSize(60);
                                 text.Span(Placeholders.LoremIpsum());
                             });
                         }

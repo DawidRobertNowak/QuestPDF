@@ -134,13 +134,13 @@ public class ParagraphStyleExamples
                     {
                         text.ParagraphFirstLineIndentation(40);
 
-                        text.Line("Each paragraph ends with a line break. " +
+                        text.Span("Each paragraph ends with a line break. " +
                                   "A long one is also wrapped into several lines, " +
-                                  "but that does not start a new paragraph.");
+                                  "but that does not start a new paragraph.\n");
 
-                        text.Line("This is the second paragraph. " +
+                        text.Span("This is the second paragraph. " +
                                   "Its beginning is easy to notice, " +
-                                  "even though the style stays the same.");
+                                  "even though the style stays the same.\n");
 
                         text.Span("The last paragraph needs no line break.");
                     });
@@ -166,13 +166,13 @@ public class ParagraphStyleExamples
                     {
                         text.ParagraphSpacing(10);
 
-                        text.Line("Each paragraph ends with a line break. " +
+                        text.Span("Each paragraph ends with a line break. " +
                                   "A long one is also wrapped into several lines, " +
-                                  "but that does not start a new paragraph.");
+                                  "but that does not start a new paragraph.\n");
 
-                        text.Line("This is the second paragraph. " +
+                        text.Span("This is the second paragraph. " +
                                   "Its beginning is easy to notice, " +
-                                  "even though the style stays the same.");
+                                  "even though the style stays the same.\n");
 
                         text.Span("The last paragraph needs no line break.");
                     });
