@@ -206,8 +206,6 @@ public class ImageExamples
     [Test]
     public void SharedImages()
     {
-        using var image = Image.FromFile("Resources/checkbox.png");
-        
         Document
             .Create(document =>
             {
@@ -218,20 +216,23 @@ public class ImageExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(15);
+
+                        string[] tasks = ["Book a hotel", "Buy tickets", "Pack a suitcase"];
+                        var checkbox = Image.FromFile("Resources/checkbox.png");
+
+                        foreach (var task in tasks)
                         {
-                            column.Spacing(15);
-                            
-                            foreach (var i in Enumerable.Range(0, 5))
+                            column.Item().Row(row =>
                             {
-                                column.Item().Row(row =>
-                                {
-                                    row.AutoItem().Width(28).Image(image);
-                                    row.FlexItem().PaddingLeft(8).AlignMiddle().Text(Placeholders.Label());
-                                });
-                            }
-                        });
+                                row.Spacing(8);
+                                row.AutoItem().Width(28).Image(checkbox);
+                                row.FlexItem().AlignMiddle().Text(task);
+                            });
+                        }
+                    });
                 });
             })
             .GenerateImages(x => "image-shared.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
