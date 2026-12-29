@@ -20,18 +20,14 @@ public class LineExamples
                     page.Margin(25);
                     page.PageColor(Colors.White);
 
-                    page.Content()
-                        .Row(row =>
-                        {
-                            row.AutoItem().Text("Text on the left");
-                            
-                            row.AutoItem()
-                                .PaddingHorizontal(15)
-                                .LineVertical(3)
-                                .LineColor(Colors.Blue.Medium);
-                            
-                            row.AutoItem().Text("Text on the right");
-                        });
+                    page.Content().Row(row =>
+                    {
+                        row.Spacing(15);
+
+                        row.AutoItem().Text("Text on the left");
+                        row.AutoItem().LineVertical(3);
+                        row.AutoItem().Text("Text on the right");
+                    });
                 });
             })
             .GenerateImages(x => "line-vertical.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
@@ -51,18 +47,14 @@ public class LineExamples
                     page.Margin(25);
                     page.PageColor(Colors.White);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Item().Text("Text above the line");
-                            
-                            column.Item()
-                                .PaddingVertical(10)
-                                .LineHorizontal(2)
-                                .LineColor(Colors.Blue.Medium);
-                            
-                            column.Item().Text("Text below the line");
-                        });
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
+
+                        column.Item().Text("Text above the line");
+                        column.Item().LineHorizontal(2);
+                        column.Item().Text("Text below the line");
+                    });
                 });
             })
             .GenerateImages(x => "line-horizontal.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
@@ -82,18 +74,13 @@ public class LineExamples
                     page.Margin(25);
                     page.PageColor(Colors.White);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(20);
-    
-                            foreach (var thickness in new[] { 1, 2, 4, 8 })
-                            {
-                                column.Item()
-                                    .Width(200)
-                                    .LineHorizontal(thickness);
-                            }
-                        });
+                    page.Content().Width(200).Column(column =>
+                    {
+                        column.Spacing(20);
+
+                        foreach (var thickness in new[] { 1, 2, 4, 8 })
+                            column.Item().LineHorizontal(thickness);
+                    });
                 });
             })
             .GenerateImages(x => "line-thickness.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
@@ -114,25 +101,9 @@ public class LineExamples
                     page.PageColor(Colors.White);
 
                     page.Content()
-                        .Column(column =>
-                        {
-                            var colors = new[]
-                            {
-                                Colors.Red.Medium,
-                                Colors.Green.Medium,
-                                Colors.Blue.Medium,
-                            };
-                            
-                            column.Spacing(20);
-                
-                            foreach (var color in colors)
-                            {
-                                column.Item()
-                                    .Width(200)
-                                    .LineHorizontal(5)
-                                    .LineColor(color);
-                            }
-                        });
+                        .Width(200)
+                        .LineHorizontal(5)
+                        .LineColor(Colors.LightBlue.Darken2);
                 });
             })
             .GenerateImages(x => "line-color-solid.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
@@ -153,25 +124,9 @@ public class LineExamples
                     page.PageColor(Colors.White);
 
                     page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(20);
-
-                            column.Item()
-                                .Width(200)
-                                .LineHorizontal(5)
-                                .LineGradient([Colors.Red.Medium, Colors.Orange.Medium]);
-                
-                            column.Item()
-                                .Width(200)
-                                .LineHorizontal(5)
-                                .LineGradient([Colors.Orange.Medium, Colors.Yellow.Medium, Colors.Lime.Medium]);
-                
-                            column.Item()
-                                .Width(200)
-                                .LineHorizontal(5)
-                                .LineGradient([Colors.Blue.Lighten2, Colors.LightBlue.Lighten1, Colors.Cyan.Medium, Colors.Teal.Darken1, Colors.Green.Darken2]);
-                        });
+                        .Width(200)
+                        .LineHorizontal(5)
+                        .LineGradient([Colors.LightBlue.Lighten4, Colors.Indigo.Darken4]);
                 });
             })
             .GenerateImages(x => "line-color-gradient.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
@@ -191,26 +146,14 @@ public class LineExamples
                     page.Margin(25);
                     page.PageColor(Colors.White);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(20);
+                    page.Content().Width(200).Column(column =>
+                    {
+                        column.Spacing(20);
 
-                            column.Item()
-                                .Width(200)
-                                .LineHorizontal(5)
-                                .LineDashPattern([4f, 4f]);
-                
-                            column.Item()
-                                .Width(200)
-                                .LineHorizontal(5)
-                                .LineDashPattern([12f, 12f]);
-                
-                            column.Item()
-                                .Width(200)
-                                .LineHorizontal(5)
-                                .LineDashPattern([4f, 4f, 12f, 4f]);
-                        });
+                        column.Item().LineHorizontal(5).LineDashPattern([4, 4]);
+                        column.Item().LineHorizontal(5).LineDashPattern([12, 12]);
+                        column.Item().LineHorizontal(5).LineDashPattern([4, 4, 12, 4]);
+                    });
                 });
             })
             .GenerateImages(x => "line-dash-pattern.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
@@ -234,7 +177,7 @@ public class LineExamples
                         .Width(300)
                         .LineHorizontal(8)
                         .LineDashPattern([4, 4, 8, 8, 12, 12])
-                        .LineGradient([Colors.Red.Medium, Colors.Orange.Medium, Colors.Yellow.Medium]);
+                        .LineGradient([Colors.LightBlue.Lighten4, Colors.Indigo.Darken4]);
                 });
             })
             .GenerateImages(x => "line-example.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
