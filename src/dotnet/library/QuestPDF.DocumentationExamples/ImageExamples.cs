@@ -252,45 +252,33 @@ public class ImageExamples
                     page.PageColor(Colors.Grey.Lighten3);
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
-
-                            column.Item().Text(text =>
-                            {
-                                text.Span("The national flag of Poland").Bold();
-                                text.Span(" consists of two horizontal stripes of equal width, the upper one white and the lower one red.");
-                            });
-                            
-                            column.Item()
-                                .AspectRatio(80 / 50f)
-                                .Border(2)
-                                .Image(GenerateNationalFlagOfPoland);
-                        });
-                    
-                    byte[]? GenerateNationalFlagOfPoland(GenerateDynamicImageDelegatePayload context)
+                    page.Content().Column(column =>
                     {
-                        using var whitePaint = new SKPaint
-                        {
-                            Color = SKColors.White,
-                        };
-                                    
-                        using var redPaint = new SKPaint
-                        {
-                            Color = SKColor.Parse("#BB0A30"),
-                        };
+                        column.Spacing(10);
 
-                        using var bitmap = new SKBitmap(context.ImageSize.Width, context.ImageSize.Height);
-                        using var canvas = new SKCanvas(bitmap);
-                                    
-                        canvas.DrawRect(0, 0, context.ImageSize.Width, context.ImageSize.Height / 2, whitePaint);
-                        canvas.DrawRect(0, context.ImageSize.Height / 2, context.ImageSize.Width, context.ImageSize.Height, redPaint);
-                        canvas.Flush();
+                        column.Item().Text(text =>
+                        {
+                            text.Span("The national flag of Poland").Bold();
+                            text.Span(" has two horizontal stripes of equal height: white and red.");
+                        });
 
-                        using var content = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-                        return content.ToArray();
-                    }
+                        column.Item()
+                            .AspectRatio(8 / 5f)
+                            .Image(DrawFlag);
+
+                        // uses the SkiaSharp library to draw the image
+                        byte[] DrawFlag(ImageSize size)
+                        {
+                            using var bitmap = new SKBitmap(size.Width, size.Height);
+                            using var canvas = new SKCanvas(bitmap);
+                            using var red = new SKPaint { Color = SKColor.Parse("#BB0A30") };
+
+                            canvas.Clear(SKColors.White);
+                            canvas.DrawRect(0, size.Height / 2f, size.Width, size.Height / 2f, red);
+
+                            return bitmap.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+                        }
+                    });
                 });
             })
             .GenerateImages(x => "image-dynamic.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
