@@ -19,37 +19,60 @@ public class CodePatternExecutionOrderExample
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(25);
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(25);
 
-                            column.Item()
-                                .Border(1)
-                                .Background(Colors.Blue.Lighten4)
-                                .Padding(15)
-                                .Text("border → background → padding");
-                            
-                            column.Item()
-                                .Border(1)
-                                .Padding(15)
-                                .Background(Colors.Blue.Lighten4)
-                                .Text("border → padding → background");
-    
-                            column.Item()
-                                .Background(Colors.Blue.Lighten4)
-                                .Padding(15)
-                                .Border(1)
-                                .Text("background → padding → border");
-                            
-                            column.Item()
-                                .Padding(15)
-                                .Border(1)
-                                .Background(Colors.Blue.Lighten4)
-                                .Text("padding → border → background");
-                        });
+                        column.Item()
+                            .Border(1)
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Padding(15)
+                            .Text("background → padding");
+
+                        column.Item()
+                            .Border(1)
+                            .Padding(15)
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Text("padding → background");
+                    });
                 });
             })
             .GenerateImages(x => "code-pattern-execution-order.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+
+    [Test]
+    public void CenteredText()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(400, 0));
+                    page.MaxSize(new PageSize(400, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
+
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(25);
+
+                        column.Item()
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Padding(15)
+                            .AlignCenter()
+                            .Border(1)
+                            .Text("The border is centered\nwith the text");
+
+                        column.Item()
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Padding(15)
+                            .Border(1)
+                            .Text("Only the lines of text\nare centered")
+                            .AlignCenter();
+                    });
+                });
+            })
+            .GenerateImages(x => "code-pattern-execution-order-centered-text.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }
