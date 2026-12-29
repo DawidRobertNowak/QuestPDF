@@ -1,7 +1,6 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using QuestPDF.SkiaSharpIntegration;
 using SkiaSharp;
 
 namespace QuestPDF.DocumentationExamples;
@@ -16,7 +15,9 @@ public class SkiaSharpIntegrationExamples
             {
                 document.Page(page =>
                 {
-                    page.Size(350, 350);
+                    page.MinSize(new PageSize(0, 0));
+                    page.MaxSize(new PageSize(1000, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
                     page.Content()
@@ -24,110 +25,77 @@ public class SkiaSharpIntegrationExamples
                         .Height(300)
                         .SkiaSharpSvgCanvas((canvas, size) =>
                         {
-                            var centerX = size.Width / 2;
-                            var centerY = size.Height / 2;
-                            var radius = Math.Min(centerX, centerY);
+                            var time = new TimeOnly(10, 10);
+                            var radius = size.Width / 2;
 
-                            // draw clock face
-                            using var facePaint = new SKPaint
+                            // place the (0, 0) point in the center of the clock
+                            canvas.Translate(radius, radius);
+
+                            // clock face
+                            using var facePaint = new SKPaint();
+                            facePaint.Color = new SKColor(Colors.LightBlue.Lighten4);
+                            canvas.DrawCircle(0, 0, radius, facePaint);
+
+                            // hour marks
+                            for (var hour = 0; hour < 12; hour++)
+                                DrawLine(angle: hour * 30, start: 0.85f, end: 0.95f, thickness: 4);
+
+                            // hour and minute hands
+                            var hourAngle = time.Hour * 30 + time.Minute / 2f;
+                            DrawLine(hourAngle, start: 0, end: 0.5f, thickness: 8);
+                            DrawLine(angle: time.Minute * 6, start: 0, end: 0.7f, thickness: 4);
+
+                            void DrawLine(float angle, float start, float end, float thickness)
                             {
-                                Color = new SKColor(Colors.Blue.Lighten4)
-                            };
+                                using var paint = new SKPaint();
+                                paint.Color = new SKColor(Colors.LightBlue.Darken4);
+                                paint.StrokeWidth = thickness;
+                                paint.StrokeCap = SKStrokeCap.Round;
 
-                            canvas.DrawCircle(centerX, centerY, radius, facePaint);
-
-                            // draw clock ticks
-                            using var tickPaint = new SKPaint
-                            {
-                                Color = new SKColor(Colors.Blue.Darken4), 
-                                StrokeWidth = 4, 
-                                StrokeCap = SKStrokeCap.Round
-                            };
-
-                            canvas.Save();
-                            canvas.Translate(centerX, centerY);
-
-                            foreach (var i in Enumerable.Range(0, 12))
-                            {
-                                canvas.DrawLine(new SKPoint(0, radius * 0.85f), new SKPoint(0, radius * 0.95f), tickPaint);
-                                canvas.RotateDegrees(30);
+                                canvas.Save();
+                                canvas.RotateDegrees(angle);
+                                canvas.DrawLine(0, -radius * start, 0, -radius * end, paint);
+                                canvas.Restore();
                             }
-
-                            canvas.Restore();
-
-                            // draw clock hands
-                            using var hourHandPaint = new SKPaint
-                            {
-                                Color = new SKColor(Colors.Blue.Darken4),
-                                StrokeWidth = 8,
-                                StrokeCap = SKStrokeCap.Round
-                            };
-
-                            using var minuteHandPaint = new SKPaint
-                            {
-                                Color = new SKColor(Colors.Blue.Darken2),
-                                StrokeWidth = 4,
-                                StrokeCap = SKStrokeCap.Round
-                            };
-
-                            canvas.Translate(centerX, centerY);
-
-                            canvas.Save();
-                            canvas.RotateDegrees(6 * DateTime.Now.Minute);
-                            canvas.DrawLine(new SKPoint(0, 0), new SKPoint(0, -radius * 0.7f), minuteHandPaint);
-                            canvas.Restore();
-                            
-                            canvas.Save();
-                            canvas.RotateDegrees(30 * DateTime.Now.Hour + DateTime.Now.Minute / 2);
-                            canvas.DrawLine(new SKPoint(0, 0), new SKPoint(0, -radius * 0.5f), hourHandPaint);
-                            canvas.Restore();
                         });
                 });
             })
-            .GenerateImages(x => "skiasharp-integration-svg.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "skiasharp-integration-svg.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
-    public void Resterized()
+    public void Rasterized()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Size(new PageSize(500, 400));
+                    page.MinSize(new PageSize(0, 0));
+                    page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
 
                     page.Content()
-                        .Padding(25)
-                        .SkiaSharpRasterizedCanvas((canvas, size) =>
+                        .Width(400)
+                        .Height(300)
+                        .BackgroundLayer(layer => layer.SkiaSharpRasterizedCanvas((canvas, size) =>
                         {
-                            // add padding to properly display the shadow effect
-                            const float padding = 25;
-                            canvas.Translate(padding, padding);
-                            
-                            // load image and scale canvas space
-                            using var bitmap = SKBitmap.Decode("Resources/landscape.jpg");
-                            
-                            var targetBitmapSize = new SKSize(size.Width - 2 * padding, size.Height - 2 * padding);
-                            var scale = Math.Min(targetBitmapSize.Width / bitmap.Width, targetBitmapSize.Height / bitmap.Height);
-                            canvas.Scale(scale);
+                            using var photo = SKBitmap.Decode("Resources/landscape.jpg");
 
-                            var drawingArea = new SKRoundRect(new SKRect(0, 0, bitmap.Width, bitmap.Height), 32, 32);
-                            
-                            // draw drop shadow
-                            using var dropShadowFilter = SKImageFilter.CreateDropShadow(8, 8, 16, 16, SKColors.Black);
-                            using var paint = new SKPaint
-                            {
-                                ImageFilter = dropShadowFilter
-                            };
+                            // Clamp prevents semi-transparent edges
+                            using var blur = SKImageFilter.CreateBlur(5, 5, SKShaderTileMode.Clamp);
+                            using var paint = new SKPaint { ImageFilter = blur };
 
-                            canvas.DrawRoundRect(drawingArea, paint);
-                            
-                            // draw image
-                            canvas.ClipRoundRect(drawingArea, antialias: true);
-                            canvas.DrawBitmap(bitmap, SKPoint.Empty);
-                        });
+                            var area = new SKRect(0, 0, size.Width, size.Height);
+                            canvas.DrawBitmap(photo, area, paint);
+                        }))
+                        .AlignCenter()
+                        .AlignMiddle()
+                        .Text("Travel report")
+                        .FontColor(Colors.White)
+                        .FontSize(36)
+                        .Bold();
                 });
             })
             .GenerateImages(x => "skiasharp-integration-rasterized.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });

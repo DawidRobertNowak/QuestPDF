@@ -68,4 +68,55 @@ public class SectionExamples
         result.GeneratePdf("section.pdf");
         result.GenerateImages(x => $"section-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
+
+    [Test]
+    public void TableOfContents()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(500, 0));
+                    page.MaxSize(new PageSize(500, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
+
+                    page.Content().Column(column =>
+                    {
+                        string[] chapters = ["Introduction", "Research", "Summary"];
+
+                        column.Spacing(10);
+
+                        foreach (var chapter in chapters)
+                        {
+                            column.Item().SectionLink(chapter).Row(row =>
+                            {
+                                row.Spacing(5);
+
+                                row.AutoItem().MaxWidth(350).Text(chapter);
+
+                                row.FlexItem()
+                                    .AlignBottom()
+                                    .PaddingBottom(5)
+                                    .LineHorizontal(1.5f)
+                                    .LineDashPattern([1.5f, 4.5f]);
+
+                                row.AutoItem().AlignBottom().Text(text =>
+                                {
+                                    text.BeginPageNumberOfSection(chapter);
+                                });
+                            });
+                        }
+
+                        foreach (var chapter in chapters)
+                        {
+                            column.Item().PageBreak();
+                            column.Item().Section(chapter).Text(chapter).FontSize(32);
+                        }
+                    });
+                });
+            })
+            .GenerateImages(x => $"section-table-of-contents-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
 }
