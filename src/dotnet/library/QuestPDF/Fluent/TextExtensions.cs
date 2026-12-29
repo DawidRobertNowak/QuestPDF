@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using QuestPDF.Drawing.Exceptions;
 using QuestPDF.Elements;
 using QuestPDF.Elements.Text;
 using QuestPDF.Elements.Text.Items;
+using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 namespace QuestPDF.Fluent
@@ -49,7 +51,7 @@ namespace QuestPDF.Fluent
 
         /// <summary>
         /// Provides the capability to render the page number in a custom text format (e.g., roman numerals).
-        /// <a href="https://www.questpdf.com/api-reference/text/page-numbers.html">Lear more</a>
+        /// <a href="https://www.questpdf.com/api-reference/text/page-numbers.html">Learn more</a>
         /// </summary>
         /// <param name="formatter">The function designated to modify the number into text. When given a null input, a typical-sized placeholder text must be produced.</param>
         public TextPageNumberDescriptor Format(PageNumberFormatter formatter)
@@ -113,8 +115,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.clampLines"]/*' />
         public TextBlockDescriptor ClampLines(int maxLines, string ellipsis = TextDescriptor.DefaultLineClampEllipsis)
         {
-            if (maxLines < 0)
-                throw new ArgumentException("Line clamp must be greater or equal to zero", nameof(maxLines));
+            Guard.NotNegative(maxLines);
             
             TextBlock.LineClamp = maxLines;
             TextBlock.LineClampEllipsis = ellipsis ?? TextDescriptor.DefaultLineClampEllipsis;
@@ -125,9 +126,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="length.value"]/*' />
         public TextBlockDescriptor ParagraphSpacing(float value)
         {
-            if (value < 0)
-                throw new ArgumentException("Paragraph spacing must be greater or equal to zero", nameof(value));
-            
+            Guard.NotNegative(value);
             TextBlock.ParagraphSpacing = value;
             return this;
         }
@@ -136,9 +135,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="length.value"]/*' />
         public TextBlockDescriptor ParagraphFirstLineIndentation(float value)
         {
-            if (value < 0)
-                throw new ArgumentException("Paragraph indentation must be greater or equal to zero", nameof(value));
-            
+            Guard.NotNegative(value);
             TextBlock.ParagraphFirstLineIndentation = value;
             return this;
         }
@@ -243,9 +240,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="length.value"]/*' />
         public void ParagraphSpacing(float value)
         {
-            if (value < 0)
-                throw new ArgumentException("Paragraph spacing must be greater or equal to zero", nameof(value));
-            
+            Guard.NotNegative(value);
             TextBlock.ParagraphSpacing = value;
         }
 
@@ -253,9 +248,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="length.value"]/*' />
         public void ParagraphFirstLineIndentation(float value)
         {
-            if (value < 0)
-                throw new ArgumentException("Paragraph indentation must be greater or equal to zero", nameof(value));
-            
+            Guard.NotNegative(value);
             TextBlock.ParagraphFirstLineIndentation = value;
         }
 
@@ -304,9 +297,15 @@ namespace QuestPDF.Fluent
         }
 
         /// <summary>
-        /// Appends a line with the provided text followed by an environment-specific newline character.
+        /// Appends the provided text followed by a line break.
         /// </summary>
+        /// <remarks>
+        /// When this is the last item, the text ends with an empty line.
+        /// </remarks>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.spanDescriptor"]/*' />
+        [Obsolete("This method has been deprecated since version 2026.12. It adds a line break after the text, so when it is the last item, the text ends with an empty line. Please use the Span method and put the line break character between lines, for example: text.Span(\"First line\\nSecond line\"). To get exactly the same result as before, use Span(text + \"\\n\").")]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        [ExcludeFromCodeCoverage]
         public TextSpanDescriptor Line(string? text)
         {
             text ??= string.Empty;
@@ -314,9 +313,15 @@ namespace QuestPDF.Fluent
         }
 
         /// <summary>
-        /// Appends a blank line.
+        /// Appends a line break.
         /// </summary>
+        /// <remarks>
+        /// An empty line appears only when the preceding text already ends with a line break.
+        /// </remarks>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.spanDescriptor"]/*' />
+        [Obsolete("This method has been deprecated since version 2026.12. It adds a line break, which produces an empty line only when the preceding text already ends with a line break. Please use the Span method with the line break character, for example: text.Span(\"\\n\"). To add space between paragraphs, use the ParagraphSpacing method.")]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        [ExcludeFromCodeCoverage]
         public TextSpanDescriptor EmptyLine()
         {
             return Span("\n");
@@ -330,6 +335,37 @@ namespace QuestPDF.Fluent
             return new TextPageNumberDescriptor(textBlockItem, x => textBlockItem.Source = context => x(pageNumber(context)));
         }
 
+        /// <summary>
+        /// Finds the section with the given name.
+        /// Returns null only during the initial rendering phase, when sections placed further in the document are not known yet,
+        /// so the text shows a placeholder of a typical length.
+        /// In the final rendering phase all sections are known, and a missing one means that the name is wrong.
+        /// </summary>
+        private static DocumentLocation? FindSection(IPageContext context, string sectionName)
+        {
+            var section = context.GetLocation(sectionName);
+
+            if (section != null || context.IsInitialRenderingPhase)
+                return section;
+
+            const int maxListedSections = 20;
+            
+            var availableSections = context.GetLocationNames();
+            var listedSections = string.Join(", ", availableSections.Take(maxListedSections).Select(x => $"'{x}'"));
+            
+            if (availableSections.Count > maxListedSections)
+                listedSections += $" and {availableSections.Count - maxListedSections} more";
+            
+            var availableSectionsDescription = availableSections.Count == 0 
+                ? "The document does not contain any sections." 
+                : $"Sections available in the document: {listedSections}.";
+            
+            throw new DocumentDrawingException(
+                $"A page number in the text refers to the section '{sectionName}', but the document does not contain a section with this name. " +
+                $"{availableSectionsDescription} " +
+                $"Please check the spelling (section names are case-sensitive) and make sure that the content marked with the Section method is placed in the document.");
+        }
+        
         /// <summary>
         /// Appends text showing the current page number.
         /// </summary>
@@ -363,7 +399,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.pageNumberDescriptor"]/*' />
         public TextPageNumberDescriptor BeginPageNumberOfSection(string sectionName)
         {
-            return PageNumber(x => x.GetLocation(sectionName)?.PageStart);
+            return PageNumber(x => FindSection(x, sectionName)?.PageStart);
         }
         
         /// <summary>
@@ -373,7 +409,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.pageNumberDescriptor"]/*' />
         public TextPageNumberDescriptor EndPageNumberOfSection(string sectionName)
         {
-            return PageNumber(x => x.GetLocation(sectionName)?.PageEnd);
+            return PageNumber(x => FindSection(x, sectionName)?.PageEnd);
         }
         
         /// <summary>
@@ -386,7 +422,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.pageNumberDescriptor"]/*' />
         public TextPageNumberDescriptor PageNumberWithinSection(string sectionName)
         {
-            return PageNumber(x => x.CurrentPage + 1 - x.GetLocation(sectionName)?.PageStart);
+            return PageNumber(x => x.CurrentPage + 1 - FindSection(x, sectionName)?.PageStart);
         }
         
         /// <summary>
@@ -399,7 +435,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.pageNumberDescriptor"]/*' />
         public TextPageNumberDescriptor TotalPagesWithinSection(string sectionName)
         {
-            return PageNumber(x => x.GetLocation(sectionName)?.Length);
+            return PageNumber(x => FindSection(x, sectionName)?.Length);
         }
         
         /// <summary>
