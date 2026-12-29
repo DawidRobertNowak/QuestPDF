@@ -125,69 +125,63 @@ public class ImageExamples
     [Test]
     public void DpiSetting()
     {
+        // GenerateImages always draws images in their original quality,
+        // so the picture for the documentation is made from the PDF file (pdf_to_webp.py)
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(400, 1000));
+                    page.MaxSize(new PageSize(600, 1000));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
-    
-                            // lower raster dpi = lower resolution, pixelation
-                            column
-                                .Item()
-                                .Image("Resources/Photos/photo.jpg")
-                                .WithRasterDpi(16);
-    
-                            // higher raster dpi = higher resolution
-                            column
-                                .Item()
-                                .Image("Resources/Photos/photo.jpg")
-                                .WithRasterDpi(288);
-                        });
+                    page.Content().Row(row =>
+                    {
+                        row.Spacing(10);
+
+                        row.FlexItem()
+                            .Image("Resources/Photos/photo.jpg")
+                            .WithRasterDpi(36);
+
+                        row.FlexItem()
+                            .Image("Resources/Photos/photo.jpg")
+                            .WithRasterDpi(288);
+                    });
                 });
             })
-            .GenerateImages(x => "image-dpi.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GeneratePdf("image-dpi.pdf");
     }
     
     [Test]
     public void CompressionSetting()
     {
+        // GenerateImages always draws images in their original quality,
+        // so the picture for the documentation is made from the PDF file (image_compression_closeup.py)
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
                     page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(400, 1000));
+                    page.MaxSize(new PageSize(320, 1000));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
-    
-                            // low quality = smaller output file
-                            column
-                                .Item()
-                                .Image("Resources/Photos/photo.jpg")
-                                .WithCompressionQuality(ImageCompressionQuality.VeryLow);
-        
-                            // high quality / fidelity = larger output file
-                            column
-                                .Item()
-                                .Image("Resources/Photos/photo.jpg")
-                                .WithCompressionQuality(ImageCompressionQuality.VeryHigh);
-                        });
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
+
+                        column.Item()
+                            .Image("Resources/Photos/photo.jpg")
+                            .WithCompressionQuality(ImageCompressionQuality.VeryLow);
+
+                        column.Item()
+                            .Image("Resources/Photos/photo.jpg")
+                            .WithCompressionQuality(ImageCompressionQuality.VeryHigh);
+                    });
                 });
             })
-            .GenerateImages(x => "image-compression.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+            .GeneratePdf("image-compression.pdf");
     }
     
     [Test]
@@ -203,11 +197,8 @@ public class ImageExamples
             })
             .WithSettings(new DocumentSettings
             {
-                // default: ImageCompressionQuality.High;
                 ImageCompressionQuality = ImageCompressionQuality.Medium,
-
-                // default: 288
-                ImageRasterDpi = 14
+                ImageRasterDpi = 144
             })
             .GeneratePdf("image-global-settings.pdf");
     }
