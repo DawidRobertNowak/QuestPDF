@@ -1,10 +1,6 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using ZXing;
-using ZXing.OneD;
-using ZXing.QrCode;
-using ZXing.Rendering;
 
 namespace QuestPDF.DocumentationExamples;
 
@@ -29,38 +25,37 @@ public class BarcodeExamples
                         .Padding(25)
                         .Row(row =>
                         {
-                            var productId = Random.Shared.NextInt64() % 10_000_000;
-                            
+                            const string productId = "1234567";
+
                             row.Spacing(20);
 
-                            row.FlexItem().Text(text =>
+                            row.FlexItem().AlignMiddle().Text(text =>
                             {
-                                text.ParagraphSpacing(10);
-                                
+                                text.Span("Product: ").Bold();
+                                text.Span("notebook, A5 format\n");
+
                                 text.Span("Product ID: ").Bold();
-                                text.Span(productId.ToString("D7") + "\n");
-                                
-                                text.Span("Name: ").Bold();
-                                text.Span(Placeholders.Label() + "\n");
-           
-                                text.Span("Description: ").Bold();
-                                text.Span(Placeholders.Sentence());
+                                text.Span(productId);
                             });
 
                             row.AutoItem()
                                 .Background(Colors.White)
-                                .AlignCenter()
-                                .AlignMiddle()
+                                .PaddingVertical(10)
                                 .Width(200)
                                 .Height(75)
                                 .Svg(size =>
                                 {
-                                    var content = productId.ToString("D7");
-                                    
-                                    var writer = new EAN8Writer();
-                                    var eanCode = writer.encode(content, BarcodeFormat.EAN_8, (int)size.Width, (int)size.Height);
-                                    var renderer = new SvgRenderer { FontName = "Lato", FontSize = 16 };
-                                    return renderer.Render(eanCode, BarcodeFormat.EAN_8, content).Content;
+                                    var writer = new ZXing.BarcodeWriterSvg
+                                    {
+                                        Format = ZXing.BarcodeFormat.EAN_8,
+                                        Options = new ZXing.Common.EncodingOptions
+                                        {
+                                            Width = (int)size.Width,
+                                            Height = (int)size.Height
+                                        }
+                                    };
+
+                                    return writer.Write(productId).Content;
                                 });
                         });
                 });
@@ -71,6 +66,8 @@ public class BarcodeExamples
     [Test]
     public void QRCodeExample()
     {
+        Settings.UseSystemFonts = false;
+
         Document
             .Create(document =>
             {
@@ -78,37 +75,42 @@ public class BarcodeExamples
                 {
                     page.MinSize(new PageSize(550, 0));
                     page.MaxSize(new PageSize(550, 1000)); 
-                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.DefaultTextStyle(x => x.FontSize(16));
                     
                     page.Content()
                         .Background(Colors.Grey.Lighten3)
                         .Padding(25)
                         .Row(row =>
                         {
-                            const string url = "https://en.wikipedia.org/wiki/Algorithm";
-                            
+                            const string url = "https://www.questpdf.com";
+
                             row.Spacing(20);
 
-                            row.FlexItem()
-                                .AlignMiddle()
-                                .Text(text =>
-                                {
-                                    text.Justify();
-                                    text.Span("In mathematics and computer science, ");
-                                    text.Span("an algorithm").Bold().BackgroundColor(Colors.White);
-                                    text.Span(" is a finite sequence of mathematically rigorous instructions, typically used to solve a class of specific problems or to perform a computation. ");
-                                    text.Hyperlink("Learn more", url).Underline().FontColor(Colors.Blue.Darken2);
-                                });
-                            
-                            row.FixedItem(5.Cm())
+                            row.FlexItem().AlignMiddle().Text(text =>
+                            {
+                                text.Span("Scan the code to open the QuestPDF website or ");
+                                text.Hyperlink("use this link", url)
+                                    .Underline()
+                                    .FontColor(Colors.LightBlue.Darken2);
+                                text.Span(".");
+                            });
+
+                            row.FixedItem(140)
                                 .AspectRatio(1)
                                 .Background(Colors.White)
                                 .Svg(size =>
                                 {
-                                    var writer = new QRCodeWriter();
-                                    var qrCode = writer.encode(url, BarcodeFormat.QR_CODE, (int)size.Width, (int)size.Height);
-                                    var renderer = new SvgRenderer { FontName = "Lato" };
-                                    return renderer.Render(qrCode, BarcodeFormat.EAN_13, null).Content;
+                                    var writer = new ZXing.BarcodeWriterSvg
+                                    {
+                                        Format = ZXing.BarcodeFormat.QR_CODE,
+                                        Options = new ZXing.Common.EncodingOptions
+                                        {
+                                            Width = (int)size.Width,
+                                            Height = (int)size.Height
+                                        }
+                                    };
+
+                                    return writer.Write(url).Content;
                                 });
                         });
                 });
