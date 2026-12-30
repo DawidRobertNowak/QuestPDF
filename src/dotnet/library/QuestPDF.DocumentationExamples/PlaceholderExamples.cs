@@ -14,36 +14,25 @@ public class PlaceholderExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.MinSize(new PageSize(450, 0));
+                    page.MaxSize(new PageSize(450, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(15);
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
 
-                            AddItem("Name", Placeholders.Name());
-                            AddItem("Email", Placeholders.Email());
-                            AddItem("Phone", Placeholders.PhoneNumber());
-                            AddItem("Date", Placeholders.ShortDate());
-                            AddItem("Time", Placeholders.Time());
-                            
-                            void AddItem(string label, string value)
-                            {
-                                column.Item().Text(text =>
-                                {
-                                    text.Span($"{label}: ").Bold();
-                                    text.Span(value);
-                                });
-                            }
-                        });
+                        column.Item().Text($"Name: {Placeholders.Name()}");
+                        column.Item().Text($"Email: {Placeholders.Email()}");
+                        column.Item().Text($"Phone: {Placeholders.PhoneNumber()}");
+                        column.Item().Text($"Website: {Placeholders.WebpageUrl()}");
+                    });
                 });
             })
             .GenerateImages(x => "placeholders-text.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void BackgroundColorExample()
     {
@@ -57,32 +46,23 @@ public class PlaceholderExamples
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Inlined(inlined =>
+                    {
+                        inlined.Spacing(5);
+
+                        foreach (var i in Enumerable.Range(0, 20))
                         {
-                            column.Spacing(5);
-
-                            foreach (var rowNumber in Enumerable.Range(0, 5))
-                            {
-                                column.Item().Row(row =>
-                                {
-                                    row.Spacing(5);
-
-                                    foreach (var columnNumber in Enumerable.Range(0, 5))
-                                    {
-                                        row.FlexItem()
-                                            .Height(50)
-                                            .Width(50)
-                                            .Background(Placeholders.BackgroundColor());
-                                    }
-                                });
-                            }
-                        });
+                            inlined.Item()
+                                .Width(50)
+                                .Height(50)
+                                .Background(Placeholders.BackgroundColor());
+                        }
+                    });
                 });
             })
             .GenerateImages(x => "placeholders-color-background.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void ColorExample()
     {
@@ -91,28 +71,27 @@ public class PlaceholderExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
+                    page.MinSize(new PageSize(500, 0));
                     page.MaxSize(new PageSize(500, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
+
+                        foreach (var i in Enumerable.Range(0, 5))
                         {
-                            column.Spacing(10);
-                            
-                            foreach (var i in Enumerable.Range(0, 5))
-                            {
-                                column.Item()
-                                    .Text(Placeholders.Sentence())
-                                    .FontColor(Placeholders.Color());
-                            }
-                        });
+                            column.Item()
+                                .Text(Placeholders.Label())
+                                .FontColor(Placeholders.Color());
+                        }
+                    });
                 });
             })
-            .GenerateImages(x => "placeholders-color.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "placeholders-color.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void ImageExample()
     {
@@ -121,38 +100,26 @@ public class PlaceholderExamples
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.MinSize(new PageSize(250, 0));
+                    page.MaxSize(new PageSize(250, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Width(200)
-                        .Column(column =>
-                        {
-                            column.Spacing(10);
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(10);
 
-                            // provide an exact image resolution
-                            column.Item()
-                                .Image(Placeholders.Image(100, 50));
-                            
-                            // specify physical width and height of the image
-                            column.Item()
-                                .Width(200)
-                                .Height(150)
-                                .Image(Placeholders.Image);
-                            
-                            // specify target physical width and aspect ratio
-                            column.Item()
-                                .Width(200)
-                                .AspectRatio(3 / 2f)
-                                .Image(Placeholders.Image);
-                        });
+                        // twice as wide as high
+                        column.Item().Image(Placeholders.Image(200, 100));
+
+                        // fills the available space
+                        column.Item().Height(150).Image(Placeholders.Image);
+                    });
                 });
             })
-            .GenerateImages(x => "placeholders-image.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "placeholders-image.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
+
     [Test]
     public void ElementExample()
     {
