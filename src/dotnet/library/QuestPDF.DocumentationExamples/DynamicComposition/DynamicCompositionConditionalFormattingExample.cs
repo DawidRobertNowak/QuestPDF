@@ -1,4 +1,3 @@
-using System.Globalization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -10,14 +9,12 @@ public class DynamicCompositionConditionalFormattingExample
     [Test]
     public void Example()
     {
-        var quotes = new List<StockQuote>
+        var products = new List<ProductSales>
         {
-            new("Kelbrick Robotics", "KLBR", 184.20m, 3.85m, 42.10m),
-            new("Solmara Energy", "SLMR", 76.45m, 0.42m, 5.60m),
-            new("Drennick Logistics", "DRNC", 51.08m, -0.35m, -2.15m),
-            new("Marbrenna Biolabs", "MRBN", 229.90m, 0.68m, 18.75m),
-            new("Corvidex Semiconductor", "CVDX", 33.67m, -4.20m, -27.30m),
-            new("Halvern Bank", "HLVN", 118.55m, -0.15m, 0.75m)
+            new("Laptop", 8, 12),
+            new("Monitor", 2, -15),
+            new("Keyboard", -7, 3),
+            new("Mouse", 0, -4)
         };
 
         Document
@@ -25,102 +22,72 @@ public class DynamicCompositionConditionalFormattingExample
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(600, 0));
-                    page.MaxSize(new PageSize(600, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(16));
+                    page.MinSize(new PageSize(500, 0));
+                    page.MaxSize(new PageSize(500, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Table(table =>
+                    page.Content().Table(table =>
+                    {
+                        table.Columns(columns =>
                         {
-                            table.Columns(columns =>
-                            {
-                                columns.Flex();
-                                columns.Fixed(100);
-                                columns.Fixed(100);
-                                columns.Fixed(100);
-                            });
-
-                            table.Header(header =>
-                            {
-                                header.Cell().Style(HeaderCell).Text("Company");
-                                header.Cell().Style(HeaderCell).AlignRight().Text("Price");
-                                header.Cell().Style(HeaderCell).AlignRight().Text("Day");
-                                header.Cell().Style(HeaderCell).AlignRight().Text("YTD");
-
-                                static IContainer HeaderCell(IContainer container)
-                                {
-                                    return container
-                                        .ZIndex(1)
-                                        .BorderBottom(2)
-                                        .BorderColor(Colors.Grey.Darken3)
-                                        .DefaultTextStyle(x => x.SemiBold())
-                                        .PaddingVertical(8)
-                                        .PaddingHorizontal(10);
-                                }
-                            });
-
-                            foreach (var quote in quotes)
-                            {
-                                table.Cell().Style(Cell).Text(text =>
-                                {
-                                    text.Span(quote.Company);
-                                    text.Span($" ({quote.Ticker})").FontSize(12).FontColor(Colors.Grey.Darken1);
-                                });
-
-                                table.Cell().Style(Cell).AlignRight()
-                                    .Text(quote.Price.ToString("$#,##0.00", CultureInfo.InvariantCulture));
-
-                                table.Cell()
-                                    .Style(container => PriceChangeHighlight(container, quote.DailyChange))
-                                    .Style(Cell)
-                                    .AlignRight()
-                                    .Text(FormatChange(quote.DailyChange));
-
-                                table.Cell()
-                                    .Style(container => PriceChangeHighlight(container, quote.YearToDateChange))
-                                    .Style(Cell)
-                                    .AlignRight()
-                                    .Text(FormatChange(quote.YearToDateChange));
-                            }
-
-                            static IContainer Cell(IContainer container)
-                            {
-                                return container
-                                    .BorderBottom(1)
-                                    .BorderColor(Colors.Grey.Lighten2)
-                                    .PaddingVertical(8)
-                                    .PaddingHorizontal(10);
-                            }
+                            columns.Flex();
+                            columns.Fixed(120);
+                            columns.Fixed(120);
                         });
+
+                        table.Header(header =>
+                        {
+                            header.Cell().Style(HeaderCell).Text("Product");
+                            header.Cell().Style(HeaderCell).AlignRight().Text("Month");
+                            header.Cell().Style(HeaderCell).AlignRight().Text("Year");
+                        });
+
+                        foreach (var product in products)
+                        {
+                            table.Cell().Style(Cell).Text(product.Name);
+                            ChangeCell(product.MonthChange);
+                            ChangeCell(product.YearChange);
+                        }
+
+                        void ChangeCell(int change)
+                        {
+                            table.Cell()
+                                .Style(cell => Highlight(cell, change))
+                                .Style(Cell)
+                                .AlignRight()
+                                .Text($"{change:+0;-0;0}%");
+                        }
+
+                        IContainer HeaderCell(IContainer container) => container
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Padding(8)
+                            .DefaultTextStyle(x => x.Bold());
+
+                        IContainer Cell(IContainer container) => container
+                            .BorderBottom(1)
+                            .BorderColor(Colors.Grey.Lighten2)
+                            .Padding(8);
+                    });
                 });
             })
-            .GenerateImages(x => "dynamic-composition-value-based-styling.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
-    }
+            .GenerateImages(x => "dynamic-composition-value-based-styling.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
 
-    private static IContainer PriceChangeHighlight(IContainer container, decimal changeInPercent)
-    {
-        if (changeInPercent > 1m)
+        IContainer Highlight(IContainer container, int change)
         {
-            return container
-                .Background(Colors.Green.Lighten5)
-                .DefaultTextStyle(x => x.FontColor(Colors.Green.Darken2).Bold());
+            if (change > 5)
+                return container
+                    .Background(Colors.Green.Lighten4)
+                    .DefaultTextStyle(x => x.FontColor(Colors.Green.Darken3).Bold());
+
+            if (change < -5)
+                return container
+                    .Background(Colors.Red.Lighten4)
+                    .DefaultTextStyle(x => x.FontColor(Colors.Red.Darken3).Bold());
+
+            return container;
         }
-
-        if (changeInPercent < -1m)
-        {
-            return container
-                .Background(Colors.Red.Lighten5)
-                .DefaultTextStyle(x => x.FontColor(Colors.Red.Darken2).Bold());
-        }
-
-        return container;
-    }
-
-    private static string FormatChange(decimal changeInPercent)
-    {
-        return changeInPercent.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture) + "%";
     }
 }
 
-public sealed record StockQuote(string Company, string Ticker, decimal Price, decimal DailyChange, decimal YearToDateChange);
+public record ProductSales(string Name, int MonthChange, int YearChange);
