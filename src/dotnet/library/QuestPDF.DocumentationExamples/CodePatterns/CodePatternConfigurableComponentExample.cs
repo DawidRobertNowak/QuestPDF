@@ -9,88 +9,69 @@ public class CodePatternConfigurableComponentExample
     [Test]
     public void Example()
     {
+        var seller = new Address("Seller Company", "12 Factory Street", "London");
+        var customer = new Address("Customer Company", "8 Park Avenue", "Oxford");
+
+        var section = new SectionComponent();
+
+        section.Text("Invoice", "12/2026");
+        section.Custom("Status").Text("Paid").FontColor(Colors.Green.Darken2).Bold();
+        section.Custom("Seller").Component(new AddressComponent(seller));
+        section.Custom("Customer").Component(new AddressComponent(customer));
+
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(600, 1200));
+                    page.MinSize(new PageSize(450, 0));
+                    page.MaxSize(new PageSize(450, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Component(BuildSampleSection());
+                    page.Content().Component(section);
                 });
             })
-            .GenerateImages(x => $"code-pattern-component-configurable.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "code-pattern-component-configurable.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+}
 
-        IComponent BuildSampleSection()
-        {
-            var section = new SectionComponent();
+public class SectionComponent : IComponent
+{
+    private readonly List<(string Label, IContainer Content)> fields = [];
 
-            section.Text("Product name", Placeholders.Label());
-            section.Text("Description", Placeholders.Sentence());
-            section.Text("Price", Placeholders.Price());
-            section.Text("Date of production", Placeholders.ShortDate());
-            section.Image("Photo of the product", "Resources/product.jpg");
-            section.Custom("Status").Text("Accepted").FontColor(Colors.Green.Darken2).Bold();
-            
-            return section;
-        }
+    public void Text(string label, string text)
+    {
+        Custom(label).Text(text);
     }
 
-    public class SectionComponent : IComponent
+    public IContainer Custom(string label)
     {
-        private List<(string Label, IContainer Content)> Fields { get; set; } = [];
+        var content = EmptyContainer.Create();
+        fields.Add((label, content));
+        return content;
+    }
 
-        public SectionComponent()
+    public void Compose(IContainer container)
+    {
+        container.Column(column =>
         {
-            
-        }
-        
-        public void Compose(IContainer container)
-        {
-            container
-                .Border(1)
-                .Column(column =>
+            foreach (var field in fields)
+            {
+                column.Item().Row(row =>
                 {
-                    foreach (var field in Fields)
-                    {
-                        column.Item().Row(row =>
-                        {
-                            row.FlexItem()
-                                .Border(1)
-                                .BorderColor(Colors.Grey.Medium)
-                                .Background(Colors.Grey.Lighten3)
-                                .Padding(10)
-                                .Text(field.Label);
+                    row.FixedItem(120)
+                        .Border(1, Colors.Grey.Medium)
+                        .Background(Colors.Grey.Lighten3)
+                        .Padding(10)
+                        .Text(field.Label);
 
-                            row.FlexItem(2)
-                                .Border(1)
-                                .BorderColor(Colors.Grey.Medium)
-                                .Padding(10)
-                                .Element(field.Content);
-                        });
-                    }
+                    row.FlexItem()
+                        .Border(1, Colors.Grey.Medium)
+                        .Padding(10)
+                        .Element(field.Content);
                 });
-        }
-
-        public void Text(string label, string text)
-        {
-            Custom(label).Text(text);
-        }
-        
-        public void Image(string label, string imagePath)
-        {
-            Custom(label).Image(imagePath);
-        }
-        
-        public IContainer Custom(string label)
-        {
-            var content = EmptyContainer.Create();
-            Fields.Add((label, content));
-            return content;
-        }
+            }
+        });
     }
 }

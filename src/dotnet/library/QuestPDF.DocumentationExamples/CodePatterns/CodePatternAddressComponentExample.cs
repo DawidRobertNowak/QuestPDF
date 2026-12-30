@@ -9,73 +9,41 @@ public class CodePatternAddressComponentExample
     [Test]
     public void Example()
     {
-        var address = new Address
-        {
-            CompanyName = "Apple",
-            PostalCode = "95014",
-            Country = "United States",
-            City = "Cupertino",
-            Street = "One Apple Park Way"
-        };
-        
+        var seller = new Address("Seller Company", "12 Factory Street", "London");
+        var customer = new Address("Customer Company", "8 Park Avenue", "Oxford");
+
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(600, 1200));
+                    page.MinSize(new PageSize(450, 0));
+                    page.MaxSize(new PageSize(450, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Component(new AddressComponent(address));
+                    page.Content().Row(row =>
+                    {
+                        row.FlexItem().Component(new AddressComponent(seller));
+                        row.FlexItem().Component(new AddressComponent(customer));
+                    });
                 });
             })
-            .GenerateImages(x => $"code-pattern-component-address.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "code-pattern-component-address.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
+}
 
-    public class Address
-    {
-        public string CompanyName { get; set; }
-        
-        public string PostalCode { get; set; }
-        public string Country { get; set; }
-        public string City { get; set; }
-        public string Street { get; set; }
-    }
-    
-    public class AddressComponent : IComponent
-    {
-        private Address Address { get; }
+public record Address(string Company, string Street, string City);
 
-        public AddressComponent(Address address)
+public class AddressComponent(Address address) : IComponent
+{
+    public void Compose(IContainer container)
+    {
+        container.Column(column =>
         {
-            Address = address;
-        }
-        
-        public void Compose(IContainer container)
-        {
-            container
-                .Column(column =>
-                {
-                    column.Spacing(10);
-                    
-                    AddItem("Company name", Address.CompanyName);
-                    AddItem("Postal code", Address.PostalCode);
-                    AddItem("Country", Address.Country);
-                    AddItem("City", Address.City);
-                    AddItem("Street", Address.Street);
-                    
-                    void AddItem(string label, string value)
-                    {
-                        column.Item().Text(text =>
-                        {
-                            text.Span($"{label}: ").Bold();
-                            text.Span(value);
-                        });
-                    }
-                });
-        }
+            column.Item().Text(address.Company).Bold();
+            column.Item().Text(address.Street);
+            column.Item().Text(address.City);
+        });
     }
 }
