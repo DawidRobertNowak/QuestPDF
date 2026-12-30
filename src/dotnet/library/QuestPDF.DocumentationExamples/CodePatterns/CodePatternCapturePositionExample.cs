@@ -15,90 +15,63 @@ public class CodePatternCapturePositionExample
             {
                 document.Page(page =>
                 {
-                    page.ContinuousSize(575);
+                    page.Size(450, 200);
+                    page.Margin(35);
                     page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(25);
 
-                    page.Content()
-                        .Background(Colors.White)
-                        .Row(row =>
+                    page.Background().Dynamic(new ChangeBarsComponent());
+
+                    page.Content().Text(text =>
+                    {
+                        text.Span("Each bar in the margin marks a line with a ");
+                        AddChange("corrected");
+                        text.Span(" word. The code does not know in advance where the text ");
+                        text.Span("will be divided into lines, so the position of every ");
+                        AddChange("highlighted");
+                        text.Span(" word has to be captured.");
+
+                        void AddChange(string word)
                         {
-                            row.Spacing(25);
+                            text.Span(word).BackgroundColor(Colors.LightBlue.Lighten4);
 
-                            row.FixedItem(0).Dynamic(new DynamicTextSpanPositionCapture());
-
-                            row.FlexItem().CaptureContentPosition("container").Text(text =>
-                            {
-                                text.Justify();
-                                
-                                var mistakeTextStyle = TextStyle.Default
-                                    .FontColor(Colors.Red.Darken3)
-                                    .BackgroundColor(Colors.Red.Lighten4)
-                                    .Strikethrough()
-                                    .DecorationThickness(2);
-                                
-                                var correctionTextStyle = TextStyle.Default
-                                    .FontColor(Colors.Green.Darken3)
-                                    .BackgroundColor(Colors.Green.Lighten4);
-
-                                text.Span("Proofreading").Bold().Underline().DecorationThickness(2);
-                                text.Span(" technical documentation is a critical quality assurance step that ensures clarity, accuracy, and consistency across all written content. It involves more than just checking for grammar and ");
-                                text.Span("spilling").Style(mistakeTextStyle);
-                                text.Span("spelling").Style(correctionTextStyle);
-                                text.Element(TextInjectedElementAlignment.Middle).CaptureContentPosition("mistake");
-                                text.Span(" errors—it also includes verifying terminology, code syntax, formatting standards, and logical flow. A common best practice is to have the content reviewed by both a subject matter ");
-                                text.Span("export").Style(mistakeTextStyle);
-                                text.Span("expert").Style(correctionTextStyle);
-                                text.Element(TextInjectedElementAlignment.Middle).CaptureContentPosition("mistake");
-                                text.Span(" and a language specialist, ensuring that the material is technically sound while also being accessible to the intended audience.");
-                            });
-                        });
+                            // an invisible marker right after the word
+                            text.Element().Height(15).CaptureContentPosition("change");
+                        }
+                    });
                 });
             })
             .GenerateImages(x => "code-pattern-element-position-locator.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
+}
 
-    public class DynamicTextSpanPositionCapture : IDynamicComponent
+public class ChangeBarsComponent : IDynamicComponent
+{
+    public DynamicComponentComposeResult Compose(DynamicContext context)
     {
-        public DynamicComponentComposeResult Compose(DynamicContext context)
+        var changes = context
+            .GetContentCapturedPositions("change")
+            .Where(x => x.PageNumber == context.PageNumber);
+
+        var content = context.CreateElement(container => container.Layers(layers =>
         {
-            var containerLocation = context.GetContentCapturedPositions("container").FirstOrDefault(x => x.PageNumber == context.PageNumber);
-            var mistakeLocations = context.GetContentCapturedPositions("mistake").Where(x => x.PageNumber == context.PageNumber).ToList();
-            
-            if (containerLocation == null || mistakeLocations.Count == 0)
+            layers.PrimaryLayer();
+
+            foreach (var change in changes)
             {
-                return new DynamicComponentComposeResult
-                {
-                    Content = context.CreateElement(_ => { }),
-                    HasMoreContent = false
-                };
+                layers.Layer()
+                    .Unconstrained()
+                    .OffsetX(15)
+                    .OffsetY(change.Y)
+                    .Width(5)
+                    .Height(change.Height)
+                    .Background(Colors.LightBlue.Darken2);
             }
+        }));
 
-            var content = context.CreateElement(container =>
-            {
-                container.Layers(layers =>
-                {
-                    layers.PrimaryLayer();
-
-                    foreach (var mistakeLocation in mistakeLocations)
-                    {
-                        layers
-                            .Layer()
-                            .Unconstrained() 
-                            .OffsetY(mistakeLocation.Y - containerLocation.Y)
-                            .OffsetX(-12)
-                            .OffsetY(-12)
-                            .Width(24)
-                            .Svg("Resources/proofreading.svg");
-                    }
-                });
-            });
-
-            return new DynamicComponentComposeResult
-            {
-                Content = content,
-                HasMoreContent = false
-            };
-        }
+        return new DynamicComponentComposeResult
+        {
+            Content = content,
+            HasMoreContent = false
+        };
     }
 }
