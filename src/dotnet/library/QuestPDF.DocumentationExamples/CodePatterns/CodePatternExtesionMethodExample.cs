@@ -14,38 +14,28 @@ public class CodePatternExtensionMethodExample
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(600, 0));
-                    page.MaxSize(new PageSize(600, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(14));
+                    page.MinSize(new PageSize(400, 0));
+                    page.MaxSize(new PageSize(400, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Border(1)
-                        .Table(table =>
+                    page.Content().Table(table =>
+                    {
+                        table.Columns(columns =>
                         {
-                            table.Columns(columns =>
-                            {
-                                columns.Flex(2);
-                                columns.Flex(3);
-                                columns.Flex(2);
-                                columns.Flex(3);
-                            });
-                            
-                            table.Cell().TableLabelCell("Product name");
-                            table.Cell().TableValueCell().Text(Placeholders.Label());
-                            
-                            table.Cell().TableLabelCell("Description");
-                            table.Cell().TableValueCell().Text(Placeholders.Sentence());
-                            
-                            table.Cell().TableLabelCell("Price");
-                            table.Cell().TableValueCell().Text(Placeholders.Price());
-                            
-                            table.Cell().TableLabelCell("Date of production");
-                            table.Cell().TableValueCell().Text(Placeholders.ShortDate());
-                            
-                            table.Cell().ColumnSpan(2).TableLabelCell("Photo of the product");
-                            table.Cell().ColumnSpan(2).TableValueCell().AspectRatio(16 / 9f).Image(Placeholders.Image);
+                            columns.Fixed(120);
+                            columns.Flex();
                         });
+
+                        table.Cell().LabelCell("Product");
+                        table.Cell().ValueCell().Text("Desk lamp");
+
+                        table.Cell().LabelCell("Price");
+                        table.Cell().ValueCell().Text("$39.90");
+
+                        table.Cell().LabelCell("Color");
+                        table.Cell().ValueCell().Background(Colors.LightBlue.Darken2);
+                    });
                 });
             })
             .GenerateImages(x => "code-pattern-extension-methods.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
@@ -54,25 +44,24 @@ public class CodePatternExtensionMethodExample
 
 public static class TableExtensions
 {
-    private static IContainer TableCellStyle(this IContainer container, string backgroundColor)
-    {
-        return container
-            .Border(1)
-            .BorderColor(Colors.Black)
-            .Background(backgroundColor)
-            .Padding(10);
-    }
-    
-    public static void TableLabelCell(this IContainer container, string text)
+    public static void LabelCell(this IContainer container, string text)
     {
         container
-            .TableCellStyle(Colors.Grey.Lighten3)
+            .CellStyle(Colors.Grey.Lighten3)
             .Text(text)
             .Bold();
     }
-    
-    public static IContainer TableValueCell(this IContainer container)
+
+    public static IContainer ValueCell(this IContainer container)
     {
-        return container.TableCellStyle(Colors.Transparent);
+        return container.CellStyle(Colors.White);
+    }
+
+    private static IContainer CellStyle(this IContainer container, Color color)
+    {
+        return container
+            .Border(1)
+            .Background(color)
+            .Padding(10);
     }
 }
