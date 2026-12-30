@@ -7,39 +7,28 @@ namespace QuestPDF.DocumentationExamples;
 public class DebugAreaExamples
 {
     [Test]
-    public void LeftToRightExample()
+    public void Example()
     {
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.MinSize(new PageSize(350, 0));
+                    page.MaxSize(new PageSize(350, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
 
                     page.Content()
-                        .Width(250)
-                        .Height(250)
+                        .DebugArea("Before padding")
                         .Padding(25)
-                        .DebugArea("Grid example", Colors.Blue.Medium)
-                        .Column(column =>
-                        {
-                            column.Spacing(5);
-
-                            foreach (var _ in Enumerable.Range(0, 3))
-                            {
-                                column.Item().Row(row =>
-                                {
-                                    row.Spacing(5);
-
-                                    foreach (var _ in Enumerable.Range(0, 3))
-                                        row.FlexItem().Height(50).Placeholder();
-                                });
-                            }
-                        });
+                        .DebugArea("After padding", Colors.Blue.Medium)
+                        .Height(100)
+                        .AlignCenter()
+                        .AlignMiddle()
+                        .Text("Content");
                 });
             })
-            .GenerateImages(x => "debug-area.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 216 });
+            .GenerateImages(x => "debug-area.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }
