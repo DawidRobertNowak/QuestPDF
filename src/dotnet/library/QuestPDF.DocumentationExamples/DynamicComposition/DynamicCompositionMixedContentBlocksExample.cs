@@ -11,11 +11,15 @@ public class DynamicCompositionMixedContentBlocksExample
     {
         var blocks = new List<ContentBlock>
         {
-            new HeadingBlock("Quarterly Product Update"),
-            new ParagraphBlock(Placeholders.Paragraph()),
-            new ImageBlock(Placeholders.Image(600, 200)),
-            new QuoteBlock("This release cut our document generation time in half.", "Anna Kowalska, Operations Lead"),
-            new ParagraphBlock(Placeholders.Paragraph())
+            new HeadingBlock("Content blocks"),
+            new ParagraphBlock(
+                "This document was created from a list. " +
+                "The type of each block decides how it looks."),
+            new QuoteBlock("A quote is written in italics, with a line on the left."),
+            new HeadingBlock("Any order"),
+            new ParagraphBlock(
+                "Blocks can be added, removed and moved " +
+                "without any changes in the layout code.")
         };
 
         Document
@@ -25,63 +29,49 @@ public class DynamicCompositionMixedContentBlocksExample
                 {
                     page.MinSize(new PageSize(500, 0));
                     page.MaxSize(new PageSize(500, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(16));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
-                        {
-                            column.Spacing(15);
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(15);
 
-                            foreach (var block in blocks)
-                                column.Item().Compose(container => Block(container, block));
-                        });
+                        foreach (var block in blocks)
+                            column.Item().Compose(c => Block(c, block));
+                    });
                 });
             })
-            .GenerateImages(x => "dynamic-composition-content-blocks.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
-    }
+            .GenerateImages(x => "dynamic-composition-content-blocks.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
 
-    private void Block(IContainer container, ContentBlock block)
-    {
-        if (block is HeadingBlock heading)
+        void Block(IContainer container, ContentBlock block)
         {
-            container.Text(heading.Text).FontSize(24).SemiBold().FontColor(Colors.Blue.Darken2);
-            return;
+            switch (block)
+            {
+                case HeadingBlock heading:
+                    container.Text(heading.Text).FontSize(28).Bold();
+                    break;
+
+                case ParagraphBlock paragraph:
+                    container.Text(paragraph.Text);
+                    break;
+
+                case QuoteBlock quote:
+                    container
+                        .BorderLeft(4)
+                        .BorderColor(Colors.LightBlue.Darken2)
+                        .PaddingLeft(15)
+                        .Text(quote.Text)
+                        .Italic();
+                    break;
+
+                default:
+                    throw new NotSupportedException(block.GetType().Name);
+            }
         }
-
-        if (block is ParagraphBlock paragraph)
-        {
-            container.Text(paragraph.Text);
-            return;
-        }
-
-        if (block is ImageBlock image)
-        {
-            container.Image(image.Data);
-            return;
-        }
-
-        if (block is QuoteBlock quote)
-        {
-            container
-                .BorderLeft(3)
-                .BorderColor(Colors.Blue.Medium)
-                .PaddingLeft(15)
-                .Column(column =>
-                {
-                    column.Item().Text(quote.Text).Italic();
-                    column.Item().PaddingTop(5).Text($"— {quote.Author}").FontColor(Colors.Grey.Darken1);
-                });
-
-            return;
-        }
-
-        throw new NotSupportedException($"Unsupported content block: {block.GetType().Name}");
     }
 }
 
 public abstract record ContentBlock;
-public sealed record HeadingBlock(string Text) : ContentBlock;
-public sealed record ParagraphBlock(string Text) : ContentBlock;
-public sealed record ImageBlock(byte[] Data) : ContentBlock;
-public sealed record QuoteBlock(string Text, string Author) : ContentBlock;
+public record HeadingBlock(string Text) : ContentBlock;
+public record ParagraphBlock(string Text) : ContentBlock;
+public record QuoteBlock(string Text) : ContentBlock;
