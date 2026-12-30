@@ -1,4 +1,3 @@
-
 using QuestPDF.Elements;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -11,100 +10,75 @@ public class CodePatternComponentProgressbarComponentExample
     [Test]
     public void Example()
     {
-        var content = GenerateReport();
-        File.WriteAllBytes("code-pattern-dynamic-component-progressbar.pdf", content);
-    }
-    
-    public byte[] GenerateReport()
-    {
-        return Document
+        Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A4);
-                    page.Margin(50);
+                    page.Size(PageSizes.A6.Landscape());
+                    page.Margin(25);
                     page.DefaultTextStyle(x => x.FontSize(20));
 
-                    page.Header().Column(column =>
+                    page.Header().Dynamic(new ProgressBarComponent());
+
+                    page.Content().Column(column =>
                     {
-                        column.Item()
-                            .Text("MyBrick Set")
-                            .FontSize(48).FontColor(Colors.Blue.Darken2).Bold();
-                          
-                        column.Item()
-                            .Text("Building Instruction")
-                            .FontSize(24);
-                        
-                        column.Item().Height(15);
-                        
-                        column.Item().Dynamic(new PageProgressbarComponent());
-                    });
-                        
-                    page.Content().PaddingVertical(25).Column(column =>
-                    {
-                        column.Spacing(25);
-                        
-                        foreach (var i in Enumerable.Range(1, 30))
+                        foreach (var step in Enumerable.Range(1, 4))
                         {
-                            column.Item()
-                                .Background(Colors.Grey.Lighten3)
-                                .Height(Random.Shared.Next(4, 8) * 25)
-                                .AlignCenter()
-                                .AlignMiddle()
-                                .Text($"Step {i}");
+                            if (step > 1)
+                                column.Item().PageBreak();
+
+                            column.Item().Extend().AlignCenter().AlignMiddle().Text($"Step {step}");
                         }
                     });
 
-                    page.Footer().Dynamic(new PageNumberSideComponent());
+                    page.Footer().Dynamic(new PageNumberComponent());
                 });
             })
-            .GeneratePdf();
+            .GenerateImages(x => $"code-pattern-dynamic-component-simple-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
-    public class PageProgressbarComponent : IDynamicComponent
-    {
-        public DynamicComponentComposeResult Compose(DynamicContext context)
-        {
-            var content = context.CreateElement(element =>
-            {
-                var width = context.AvailableSize.Width * context.PageNumber / context.TotalPages;
-                
-                element
-                    .Background(Colors.Blue.Lighten3)
-                    .Height(5)
-                    .Width(width)
-                    .Background(Colors.Blue.Darken2);
-            });
+}
 
-            return new DynamicComponentComposeResult
-            {
-                Content = content,
-                HasMoreContent = false
-            };
-        }
+public class PageNumberComponent : IDynamicComponent
+{
+    public DynamicComponentComposeResult Compose(DynamicContext context)
+    {
+        var isOddPage = context.PageNumber % 2 == 1;
+
+        var content = context.CreateElement(container =>
+        {
+            container
+                .StyleIf(isOddPage, x => x.AlignRight())
+                .Text($"Page {context.PageNumber}");
+        });
+
+        return new DynamicComponentComposeResult
+        {
+            Content = content,
+            HasMoreContent = false
+        };
     }
+}
 
-    public class PageNumberSideComponent : IDynamicComponent
+public class ProgressBarComponent : IDynamicComponent
+{
+    public DynamicComponentComposeResult Compose(DynamicContext context)
     {
-        public DynamicComponentComposeResult Compose(DynamicContext context)
-        {
-            var content = context.CreateElement(element =>
-            {
-                element
-                    .Style(x => context.PageNumber % 2 == 0 ? x.AlignRight() : x.AlignLeft())
-                    .Text(text =>
-                    {
-                        text.Span("Page ");
-                        text.CurrentPageNumber();
-                    });
-            });
+        var progress = (float)context.PageNumber / context.TotalPages;
 
-            return new DynamicComponentComposeResult
-            {
-                Content = content,
-                HasMoreContent = false
-            };
-        }
+        var content = context.CreateElement(container =>
+        {
+            container
+                .Background(Colors.LightBlue.Lighten4)
+                .Height(8)
+                .Width(context.AvailableSize.Width * progress)
+                .Background(Colors.LightBlue.Darken2);
+        });
+
+        return new DynamicComponentComposeResult
+        {
+            Content = content,
+            HasMoreContent = false
+        };
     }
 }

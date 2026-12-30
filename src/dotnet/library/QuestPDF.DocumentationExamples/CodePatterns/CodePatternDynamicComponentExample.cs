@@ -1,4 +1,3 @@
-using System.Globalization;
 using QuestPDF.Elements;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -7,169 +6,96 @@ using QuestPDF.Infrastructure;
 namespace QuestPDF.DocumentationExamples.CodePatterns;
 
 public class CodePatternDynamicComponentExample
-{ 
+{
     [Test]
-    public static void Dynamic()
+    public void Example()
     {
-        var items = Enumerable.Range(0, 25).Select(x => new OrderItem()).ToList();
-        
+        var items = Enumerable
+            .Range(1, 16)
+            .Select(i => new OrderItem($"Product {i}", Price: 10))
+            .ToList();
+
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Size(PageSizes.A4);
+                    page.Size(PageSizes.A5);
+                    page.Margin(25);
                     page.DefaultTextStyle(x => x.FontSize(20));
-                    page.Margin(50);
 
-                    page.Content()
-                        .RepeatingHeader(header => header
-                            .PaddingBottom(10)
-                            .Text(text =>
-                            {
-                                text.DefaultTextStyle(TextStyle.Default.Bold().FontColor(Colors.Blue.Darken2));
-                                text.Span("Page ");
-                                text.CurrentPageNumber();
-                                text.Span(" of ");
-                                text.TotalPages();
-                            }))
-                        .Dynamic(new OrdersTableWithPageSubtotalsComponent(items));
+                    page.Content().Dynamic(new SubtotalTableComponent(items));
                 });
             })
-            .GeneratePdf("code-pattern-dynamic-component-table-with-per-page-subtotals.pdf");
+            .GenerateImages(x => $"code-pattern-dynamic-component-subtotals-{x}.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
-    
-    public class OrderItem
+}
+
+public record OrderItem(string Name, int Price);
+
+public class SubtotalTableComponent(List<OrderItem> items) : IDynamicComponent<int>
+{
+    // the number of items shown on the previous pages
+    public int State { get; set; }
+
+    public DynamicComponentComposeResult Compose(DynamicContext context)
     {
-        public string ItemName { get; set; } = Placeholders.Label();
-        public int Price { get; set; } = Placeholders.Random.Next(1, 11) * 10;
-        public int Count { get; set; } = Placeholders.Random.Next(1, 11);
+        // 1. Measure the header and footer, for now with a sample subtotal
+        var header = CreateRow(context, "Product", "Price");
+        var footer = CreateRow(context, "Subtotal", "$0");
+
+        var availableHeight = context.AvailableSize.Height
+            - header.Size.Height - footer.Size.Height;
+
+        // 2. Add rows until the next one does not fit
+        var rows = new List<IDynamicElement>();
+        var subtotal = 0;
+
+        foreach (var item in items.Skip(State))
+        {
+            var row = CreateRow(context, item.Name, $"${item.Price}");
+
+            // Size.Epsilon prevents rounding errors
+            if (row.Size.Height > availableHeight + Size.Epsilon)
+                break;
+
+            availableHeight -= row.Size.Height;
+            subtotal += item.Price;
+            rows.Add(row);
+        }
+
+        // 3. Create the footer again, with the correct subtotal
+        footer = CreateRow(context, "Subtotal", $"${subtotal}");
+
+        // 4. Remember how many rows have been shown
+        State += rows.Count;
+
+        var content = context.CreateElement(container => container.Column(column =>
+        {
+            column.Item().Background(Colors.LightBlue.Lighten4).Element(header);
+
+            foreach (var row in rows)
+                column.Item().BorderBottom(1).Element(row);
+
+            column.Item().Background(Colors.Grey.Lighten3).Element(footer);
+        }));
+
+        return new DynamicComponentComposeResult
+        {
+            Content = content,
+            HasMoreContent = State < items.Count
+        };
     }
 
-    public struct OrdersTableWithPageSubtotalsComponentState
+    IDynamicElement CreateRow(DynamicContext context, string name, string price)
     {
-        public int ShownItemsCount { get; set; }
-    }
-    
-    public class OrdersTableWithPageSubtotalsComponent : IDynamicComponent<OrdersTableWithPageSubtotalsComponentState>
-    {
-        private ICollection<OrderItem> Items { get; }
-        public OrdersTableWithPageSubtotalsComponentState State { get; set; }
-
-        public OrdersTableWithPageSubtotalsComponent(ICollection<OrderItem> items)
-        {
-            Items = items;
-
-            State = new OrdersTableWithPageSubtotalsComponentState
+        return context.CreateElement(container => container
+            .Width(context.AvailableSize.Width)
+            .Padding(8)
+            .Row(row =>
             {
-                ShownItemsCount = 0
-            };
-        }
-        
-        public DynamicComponentComposeResult Compose(DynamicContext context)
-        {
-            var header = ComposeHeader(context);
-            var sampleFooter = ComposeFooter(context, []);
-            var headerAndFooterHeight = header.Size.Height + sampleFooter.Size.Height;
-            
-            var rows = GetItemsForPage(context, headerAndFooterHeight).ToList();
-            var footer = ComposeFooter(context, rows.Select(x => x.Item));
-
-            var content = context.CreateElement(container =>
-            {
-                container
-                    .Shrink()
-                    .RepeatingHeader(x => x.Element(header))
-                    .RepeatingFooter(x => x.Element(footer))
-                    .Column(column =>
-                    {
-                        foreach (var row in rows)
-                            column.Item().Element(row.Element);
-                    });
-            });
-
-            State = new OrdersTableWithPageSubtotalsComponentState
-            {
-                ShownItemsCount = State.ShownItemsCount + rows.Count
-            };
-
-            return new DynamicComponentComposeResult
-            {
-                Content = content,
-                HasMoreContent = State.ShownItemsCount < Items.Count
-            };
-        }
-
-        private static IDynamicElement ComposeHeader(DynamicContext context)
-        {
-            return context.CreateElement(element =>
-            {
-                element
-                    .Width(context.AvailableSize.Width)
-                    .BorderBottom(1)
-                    .BorderColor(Colors.Grey.Darken2)
-                    .Padding(10)
-                    .DefaultTextStyle(TextStyle.Default.SemiBold())
-                    .Row(row =>
-                    {
-                        row.FixedItem(50).Text("#");
-                        row.FlexItem().Text("Item name");
-                        row.FixedItem(75).AlignRight().Text("Count");
-                        row.FixedItem(75).AlignRight().Text("Price");
-                        row.FixedItem(75).AlignRight().Text("Total");
-                    });
-            });
-        }
-        
-        private static IDynamicElement ComposeFooter(DynamicContext context, IEnumerable<OrderItem> items)
-        {
-            var total = items.Sum(x => x.Count * x.Price);
-
-            return context.CreateElement(element =>
-            {
-                element
-                    .Width(context.AvailableSize.Width)
-                    .Padding(10)
-                    .AlignRight()
-                    .Text($"Subtotal: {total}$")
-                    .Bold();
-            });
-        }
-        
-        private IEnumerable<(OrderItem Item, IDynamicElement Element)> GetItemsForPage(DynamicContext context, float headerAndFooterHeight)
-        {
-            var totalHeight = headerAndFooterHeight;
-
-            foreach (var index in Enumerable.Range(State.ShownItemsCount, Items.Count - State.ShownItemsCount))
-            {
-                var item = Items.ElementAt(index);
-                
-                var element = context.CreateElement(content =>
-                {
-                    content
-                        .Width(context.AvailableSize.Width)
-                        .BorderBottom(1)
-                        .BorderColor(Colors.Grey.Lighten2)
-                        .Padding(10)
-                        .Row(row =>
-                        {
-                            row.FixedItem(50).Text((index + 1).ToString(CultureInfo.InvariantCulture));
-                            row.FlexItem().Text(item.ItemName);
-                            row.FixedItem(75).AlignRight().Text(item.Count.ToString(CultureInfo.InvariantCulture));
-                            row.FixedItem(75).AlignRight().Text($"{item.Price}$");
-                            row.FixedItem(75).AlignRight().Text($"{item.Count*item.Price}$");
-                        });
-                });
-
-                var elementHeight = element.Size.Height;
-
-                // it is important to use the Size.Epsilon constant to avoid floating point comparison issues
-                if (totalHeight + elementHeight > context.AvailableSize.Height + Size.Epsilon)
-                    break;
-                    
-                totalHeight += elementHeight;
-                yield return (item, element);
-            }
-        }
+                row.FlexItem().Text(name);
+                row.AutoItem().Text(price);
+            }));
     }
 }
