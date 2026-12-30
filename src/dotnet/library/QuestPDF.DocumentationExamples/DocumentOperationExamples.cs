@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -8,140 +7,272 @@ namespace QuestPDF.DocumentationExamples;
 [TestFixture]
 public class DocumentOperationExamples
 {
-    [Test]
-    public void MergeFiles()
+    [SetUp]
+    public void CreateSourceFiles()
     {
-        const string prefix = "document-operation-merge";
-        
-        GenerateSampleDocument($"{prefix}-source-red.pdf", Colors.Red.Lighten3, 2);
-        GenerateSampleDocument($"{prefix}-source-green.pdf", Colors.Green.Lighten3, 3);
-        GenerateSampleDocument($"{prefix}-source-blue.pdf", Colors.Blue.Lighten3, 5);
-        
+        GenerateSampleDocument("document.pdf", "Document", 10);
+        GenerateSampleDocument("terms.pdf", "Terms", 2);
+        GenerateSampleDocument("appendix.pdf", "Appendix", 3);
+        GenerateWatermark("watermark.pdf");
+
         DocumentOperation
-            .LoadFile($"{prefix}-source-red.pdf")
-            .MergeFile($"{prefix}-source-green.pdf")
-            .MergeFile($"{prefix}-source-blue.pdf")
-            .Save($"{prefix}-result.pdf");
+            .LoadFile("document.pdf")
+            .Encrypt(new DocumentOperation.Encryption256Bit { UserPassword = "password", OwnerPassword = "owner-password" })
+            .Save("protected.pdf");
+
+        File.WriteAllText("data.csv", "Product,Price");
+        File.WriteAllText("invoice.xml", "<invoice />");
     }
-    
+
     [Test]
-    public void SelectEvenPages()
+    public void LoadAndSave()
     {
-        const string prefix = "document-operation-select-even-pages";
-        
-        GenerateSampleDocument($"{prefix}-source.pdf", Colors.Indigo.Lighten3, 11);
-        
         DocumentOperation
-            .LoadFile($"{prefix}-source.pdf")
-            .TakePages("1-z:even")
-            .Save($"{prefix}-result.pdf");
+            .LoadFile("document.pdf")
+            .TakePages("1-3")
+            .Save("selected.pdf");
+
+        Assert.That(File.Exists("selected.pdf"));
+    }
+
+    [Test]
+    public void LoadProtected()
+    {
+        DocumentOperation
+            .LoadFile("protected.pdf", "password")
+            .TakePages("1-3")
+            .Save("selected.pdf");
+
+        Assert.That(File.Exists("selected.pdf"));
+    }
+
+    [Test]
+    public void TakePages()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .TakePages("1,3,5-10")
+            .Save("selected.pdf");
+
+        Assert.That(File.Exists("selected.pdf"));
+    }
+
+    [Test]
+    public void Linearize()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .Linearize()
+            .Save("web-optimized.pdf");
+
+        Assert.That(File.Exists("web-optimized.pdf"));
+    }
+
+    [Test]
+    public void Merge()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .MergeFile("terms.pdf")
+            .MergeFile("appendix.pdf")
+            .Save("merged.pdf");
+
+        Assert.That(File.Exists("merged.pdf"));
+    }
+
+    [Test]
+    public void MergeSelected()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .TakePages("1-5")
+            .MergeFile("appendix.pdf", "1,3")
+            .Save("merged.pdf");
+
+        Assert.That(File.Exists("merged.pdf"));
+    }
+
+    [Test]
+    public void Overlay()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .OverlayFile(new DocumentOperation.LayerConfiguration
+            {
+                FilePath = "watermark.pdf",
+                RepeatSourcePages = "1"
+            })
+            .Save("with-watermark.pdf");
+
+        Assert.That(File.Exists("with-watermark.pdf"));
     }
 
     [Test]
     public void Encrypt()
     {
-        const string prefix = "document-operation-encrypt";
-        
-        GenerateSampleDocument($"{prefix}-source.pdf", Colors.Orange.Lighten3, 7);
-        
         DocumentOperation
-            .LoadFile($"{prefix}-source.pdf")
-            .Encrypt(new DocumentOperation.Encryption256Bit()
+            .LoadFile("document.pdf")
+            .Encrypt(new DocumentOperation.Encryption256Bit
             {
                 UserPassword = "user-password",
                 OwnerPassword = "owner-password",
-                AllowContentExtraction = false,
-                AllowPrinting = false
+                AllowPrinting = false,
+                AllowContentExtraction = false
             })
-            .Save($"{prefix}-result.pdf");
+            .Save("encrypted.pdf");
+
+        Assert.That(File.Exists("encrypted.pdf"));
     }
-    
+
     [Test]
-    public void AddAttachment()
+    public void Decrypt()
     {
-        const string prefix = "document-operation-add-attachment";
-        
-        GenerateSampleDocument($"{prefix}-source.pdf", Colors.Cyan.Lighten3, 7);
-        File.WriteAllText($"{prefix}-content.txt", "Hello, World!");
-        
         DocumentOperation
-            .LoadFile($"{prefix}-source.pdf")
+            .LoadFile("protected.pdf", "password")
+            .Decrypt()
+            .Save("decrypted.pdf");
+
+        Assert.That(File.Exists("decrypted.pdf"));
+    }
+
+    [Test]
+    public void RemoveRestrictions()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .RemoveRestrictions()
+            .Save("unrestricted.pdf");
+
+        Assert.That(File.Exists("unrestricted.pdf"));
+    }
+
+    [Test]
+    public void Attachment()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
             .AddAttachment(new DocumentOperation.DocumentAttachment
             {
-                FilePath = $"{prefix}-content.txt",
-                AttachmentName = "Attached message"
+                FilePath = "data.csv",
+                Description = "Supporting data table"
             })
-            .Save($"{prefix}-result.pdf");
+            .Save("with-attachment.pdf");
+
+        Assert.That(File.Exists("with-attachment.pdf"));
     }
-    
+
     [Test]
-    public void Overlay()
+    public void AttachmentPdfA()
     {
-        const string prefix = "document-operation-overlay";
-        
-        GenerateSampleDocument($"{prefix}-source.pdf", Colors.Cyan.Lighten3, 7);
-        
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .AddAttachment(new DocumentOperation.DocumentAttachment
+            {
+                FilePath = "invoice.xml",
+                Description = "Invoice data",
+                Relationship = DocumentOperation.DocumentAttachmentRelationship.Alternative
+            })
+            .Save("with-attachment.pdf");
+
+        Assert.That(File.Exists("with-attachment.pdf"));
+    }
+
+    [Test]
+    public void ExtendMetadata()
+    {
+        // step 1: generate a document that complies with PDF/A-3b
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.Margin(1.Cm());
-                    page.PageColor(Colors.Transparent);
-                    
-                    page.Content().Column(column =>
-                    {
-                        foreach (var i in Enumerable.Range(0, 6))
-                            column.Item().PageBreak();
-                    });
-
-                    page.Footer().AlignCenter().Text(text =>
-                    {
-                        text.DefaultTextStyle(x => x.FontSize(24).Bold().FontColor(Colors.White));
-                        text.Span("Page ");
-                        text.CurrentPageNumber();
-                        text.Span(" of ");
-                        text.TotalPages();
-                    });
+                    page.Content().Text("Your invoice content");
                 });
             })
-            .GeneratePdf($"{prefix}-content.pdf");
-        
+            .WithSettings(new DocumentSettings
+            {
+                PDFA_Conformance = PDFA_Conformance.PDFA_3B
+            })
+            .GeneratePdf("invoice.pdf");
+
+        // step 2: extend its metadata
+        var metadata = @"
+            <custom:Metadata xmlns:custom='http://example.com/custom'>
+                <custom:Value>Example metadata</custom:Value>
+            </custom:Metadata>";
+
         DocumentOperation
-            .LoadFile($"{prefix}-source.pdf")
+            .LoadFile("invoice.pdf")
+            .ExtendMetadata(metadata)
+            .Save("with-metadata.pdf");
+
+        Assert.That(File.Exists("with-metadata.pdf"));
+    }
+
+    [Test]
+    public void Combined()
+    {
+        DocumentOperation
+            .LoadFile("document.pdf")
+            .TakePages("1-5")
+            .MergeFile("appendix.pdf")
             .OverlayFile(new DocumentOperation.LayerConfiguration
             {
-                FilePath = $"{prefix}-content.pdf"
+                FilePath = "watermark.pdf",
+                RepeatSourcePages = "1"
             })
-            .Save($"{prefix}-result.pdf");
+            .AddAttachment(new DocumentOperation.DocumentAttachment
+            {
+                FilePath = "data.csv"
+            })
+            .Encrypt(new DocumentOperation.Encryption256Bit
+            {
+                OwnerPassword = "owner-password",
+                AllowContentExtraction = false
+            })
+            .Linearize()
+            .Save("final.pdf");
+
+        Assert.That(File.Exists("final.pdf"));
     }
-    
-    private void GenerateSampleDocument(string fileName, Color pageColor, int numberOfPages)
+
+    private static void GenerateSampleDocument(string fileName, string title, int numberOfPages)
     {
         Document
-            .Create(container =>
+            .Create(document =>
             {
-                container.Page(page =>
+                foreach (var pageNumber in Enumerable.Range(1, numberOfPages))
                 {
-                    page.Margin(1.Cm());
-                    page.PageColor(pageColor);
-                    
-                    page.Content().Column(column =>
+                    document.Page(page =>
                     {
-                        foreach (var pageNumber in Enumerable.Range(1, numberOfPages))
-                        {
-                            column.Item()
-                                .Extend()
-                                .AlignCenter().AlignMiddle()
-                                .Text($"{pageNumber}")
-                                .FontSize(256)
-                                .FontColor(Colors.White)
-                                .Bold();
-                            
-                            if (pageNumber != numberOfPages)
-                                column.Item().PageBreak();
-                        }
+                        page.Size(300, 250);
+                        page.Margin(25);
+                        page.DefaultTextStyle(x => x.FontSize(12));
+
+                        page.Header().Text($"{title}, page {pageNumber}").FontSize(18).Bold();
+                        page.Content().PaddingTop(10).Text(Placeholders.LoremIpsum());
                     });
+                }
+            })
+            .GeneratePdf(fileName);
+    }
+
+    private static void GenerateWatermark(string fileName)
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(300, 250);
+
+                    page.Content()
+                        .AlignCenter()
+                        .AlignMiddle()
+                        .Text("DRAFT")
+                        .FontSize(72)
+                        .Bold()
+                        .FontColor(Colors.LightBlue.Darken2.WithOpacity(0.35f));
                 });
             })
             .GeneratePdf(fileName);
