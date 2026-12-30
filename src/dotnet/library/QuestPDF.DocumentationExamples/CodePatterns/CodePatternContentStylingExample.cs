@@ -14,53 +14,124 @@ public class CodePatternContentStylingExample
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(650, 0));
-                    page.MaxSize(new PageSize(650, 1000));
+                    page.MinSize(new PageSize(400, 0));
+                    page.MaxSize(new PageSize(400, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Table(table =>
+                    page.Content().Table(table =>
+                    {
+                        (string Name, int Stock)[] products =
+                        [
+                            ("Keyboard", 25),
+                            ("Monitor", 0),
+                            ("Mouse", 40)
+                        ];
+
+                        table.Columns(columns =>
                         {
-                            table.Columns(columns =>
-                            {
-                                columns.Fixed(50);
-                                columns.Flex(1);
-                                columns.Flex(2);
-                            });
-                            
-                            table.Header(header =>
-                            {
-                                header.Cell().Style(HeaderCell).Text("#");
-                                header.Cell().Style(HeaderCell).Text("Product Name");
-                                header.Cell().Style(HeaderCell).Text("Description");
-
-                                IContainer HeaderCell(IContainer container)
-                                {
-                                    return container
-                                        .Background(Colors.Blue.Lighten5)
-                                        .Padding(10)
-                                        .DefaultTextStyle(TextStyle.Default.FontColor(Colors.Blue.Darken4).Bold());
-                                }
-                            });
-
-                            foreach (var i in Enumerable.Range(1, 5))
-                            {
-                                table.Cell().Style(Cell).Text(i.ToString());
-                                table.Cell().Style(Cell).Text(Placeholders.Label());
-                                table.Cell().Style(Cell).Text(Placeholders.Sentence());
-                            }
-
-                            IContainer Cell(IContainer container)
-                            { 
-                                return container
-                                    .BorderTop(2)
-                                    .BorderColor(Colors.Blue.Lighten3)
-                                    .Padding(10);
-                            }
+                            columns.Flex();
+                            columns.Fixed(120);
                         });
+
+                        table.Header(header =>
+                        {
+                            header.Cell().Style(HeaderStyle).Text("Product");
+                            header.Cell().Style(HeaderStyle).Text("In stock");
+                        });
+
+                        foreach (var product in products)
+                        {
+                            table.Cell().Style(CellStyle).Text(product.Name);
+                            table.Cell().Style(CellStyle).Text($"{product.Stock}");
+                        }
+
+                        IContainer HeaderStyle(IContainer container)
+                        {
+                            return container
+                                .Background(Colors.LightBlue.Lighten4)
+                                .Padding(10)
+                                .DefaultTextStyle(x => x.Bold());
+                        }
+
+                        IContainer CellStyle(IContainer container)
+                        {
+                            return container
+                                .BorderBottom(1)
+                                .BorderColor(Colors.Grey.Lighten1)
+                                .Padding(10);
+                        }
+                    });
                 });
             })
-            .GenerateImages(x => $"code-pattern-content-styling.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "code-pattern-content-styling.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
+    }
+
+    [Test]
+    public void Conditional()
+    {
+        Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.MinSize(new PageSize(400, 0));
+                    page.MaxSize(new PageSize(400, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
+                    page.Margin(25);
+
+                    page.Content().Table(table =>
+                    {
+                        (string Name, int Stock)[] products =
+                        [
+                            ("Keyboard", 25),
+                            ("Monitor", 0),
+                            ("Mouse", 40)
+                        ];
+
+                        table.Columns(columns =>
+                        {
+                            columns.Flex();
+                            columns.Fixed(120);
+                        });
+
+                        table.Header(header =>
+                        {
+                            header.Cell().Style(HeaderStyle).Text("Product");
+                            header.Cell().Style(HeaderStyle).Text("In stock");
+                        });
+
+                        foreach (var product in products)
+                        {
+                            table.Cell()
+                                .StyleIf(product.Stock == 0, x => x.Background(Colors.Red.Lighten4))
+                                .Style(CellStyle)
+                                .Text(product.Name);
+
+                            table.Cell()
+                                .StyleIf(product.Stock == 0, x => x.Background(Colors.Red.Lighten4))
+                                .Style(CellStyle)
+                                .Text($"{product.Stock}");
+                        }
+
+                        IContainer HeaderStyle(IContainer container)
+                        {
+                            return container
+                                .Background(Colors.LightBlue.Lighten4)
+                                .Padding(10)
+                                .DefaultTextStyle(x => x.Bold());
+                        }
+
+                        IContainer CellStyle(IContainer container)
+                        {
+                            return container
+                                .BorderBottom(1)
+                                .BorderColor(Colors.Grey.Lighten1)
+                                .Padding(10);
+                        }
+                    });
+                });
+            })
+            .GenerateImages(x => "code-pattern-content-styling-conditional.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }
