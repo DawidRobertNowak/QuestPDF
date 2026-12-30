@@ -14,34 +14,37 @@ public class CodePatternLocalHelpersExample
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(0, 0));
-                    page.MaxSize(new PageSize(1000, 1000));
+                    page.MinSize(new PageSize(350, 0));
+                    page.MaxSize(new PageSize(350, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Column(column =>
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(15);
+
+                        column.Item()
+                            .Text("Business details")
+                            .FontColor(Colors.LightBlue.Darken2)
+                            .FontSize(24)
+                            .Bold();
+
+                        AddContactItem("phone.svg", "+1 202 555 0100");
+                        AddContactItem("email.svg", "contact@example.com");
+                        AddContactItem("web.svg", "www.example.com");
+
+                        void AddContactItem(string icon, string label)
                         {
-                            column.Spacing(15);
-
-                            column.Item().Text("Business details:").FontSize(24).Bold().FontColor(Colors.Blue.Darken2);
-                            
-                            AddContactItem("Resources/Icons/phone.svg", Placeholders.PhoneNumber());
-                            AddContactItem("Resources/Icons/email.svg", Placeholders.Email());
-                            AddContactItem("Resources/Icons/web.svg", Placeholders.WebpageUrl());
-
-                            void AddContactItem(string iconPath, string label)
+                            column.Item().Row(row =>
                             {
-                                column.Item().Row(row =>
-                                {
-                                    row.FixedItem(32).AspectRatio(1).Svg(iconPath);
-                                    row.FixedItem(15);
-                                    row.AutoItem().AlignMiddle().Text(label);
-                                });
-                            }
-                        });
+                                row.Spacing(15);
+                                row.FixedItem(32).Svg($"Resources/Icons/{icon}");
+                                row.FlexItem().AlignMiddle().Text(label);
+                            });
+                        }
+                    });
                 });
             })
-            .GenerateImages(x => $"code-pattern-local-helpers.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => "code-pattern-local-helpers.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }
