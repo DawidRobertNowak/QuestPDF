@@ -9,52 +9,43 @@ public class DynamicCompositionNestedContentExample
     [Test]
     public void Example()
     {
-        var catalog = new CategoryNode("All products", 231, [
-            new("Electronics", 154, [
-                new("Computers", 89, [
-                    new("Laptops", 52, []),
-                    new("Desktops", 37, [])
-                ]),
-                new("Audio", 65, [])
-            ]),
-            new("Office supplies", 77, [
-                new("Paper", 41, []),
-                new("Writing instruments", 36, [])
-            ])
-        ]);
+        var catalog = new Category("All products",
+            new Category("Electronics",
+                new Category("Computers",
+                    new Category("Laptops"),
+                    new Category("Desktops")),
+                new Category("Audio")),
+            new Category("Office supplies",
+                new Category("Paper"),
+                new Category("Pens")));
 
         Document
             .Create(document =>
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(450, 0));
-                    page.MaxSize(new PageSize(450, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(18));
+                    page.MinSize(new PageSize(400, 0));
+                    page.MaxSize(new PageSize(400, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content().Compose(container => Category(container, catalog));
+                    page.Content().Compose(c => Tree(c, catalog));
                 });
             })
-            .GenerateImages(x => "dynamic-composition-recursive-content.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
-    }
+            .GenerateImages(x => "dynamic-composition-recursive-content.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
 
-    private void Category(IContainer container, CategoryNode node, int depth = 0)
-    {
-        container.Column(column =>
+        void Tree(IContainer container, Category category)
         {
-            column.Item()
-                .PaddingLeft(depth * 25)
-                .Text(text =>
-                {
-                    text.Span(node.Name).SemiBold();
-                    text.Span($"  ({node.ProductCount} products)").FontColor(Colors.Grey.Medium);
-                });
+            container.Column(column =>
+            {
+                column.Spacing(8);
+                column.Item().Text(category.Name);
 
-            foreach (var child in node.Children)
-                column.Item().PaddingTop(8).Compose(childContainer => Category(childContainer, child, depth + 1));
-        });
+                foreach (var child in category.Children)
+                    column.Item().PaddingLeft(25).Compose(c => Tree(c, child));
+            });
+        }
     }
-}
 
-public sealed record CategoryNode(string Name, int ProductCount, List<CategoryNode> Children);
+    public record Category(string Name, params Category[] Children);
+}
