@@ -11,20 +11,33 @@ public class DynamicCompositionConfigurableTablesExample
     {
         var reportColumns = new List<ReportColumn>
         {
-            new(Header: "SKU",        IsConstantWidth: true,  Size: 100, PropertyName: "sku"),
-            new(Header: "Product",    IsConstantWidth: false, Size: 3,   PropertyName: "name"),
-            new(Header: "Warehouse",  IsConstantWidth: false, Size: 2,   PropertyName: "warehouse"),
-            new(Header: "In stock",   IsConstantWidth: true,  Size: 90,  PropertyName: "stock"),
-            new(Header: "Unit price", IsConstantWidth: true,  Size: 110, PropertyName: "price")
+            new("name", "Product"),
+            new("stock", "In stock", 100),
+            new("price", "Price", 80)
         };
 
+        Generate(reportColumns, "dynamic-composition-runtime-columns.webp");
+    }
+
+    [Test]
+    public void SelectedColumns()
+    {
+        var reportColumns = new List<ReportColumn>
+        {
+            new("stock", "Items", 100),
+            new("name", "Name")
+        };
+
+        Generate(reportColumns, "dynamic-composition-runtime-columns-selected.webp");
+    }
+
+    private static void Generate(List<ReportColumn> reportColumns, string fileName)
+    {
         var products = new List<Dictionary<string, string>>
         {
-            new() { ["sku"] = "MO-1042", ["name"] = "Wireless Optical Mouse", ["warehouse"] = "Gdansk", ["stock"] = "145", ["price"] = "$24.99" },
-            new() { ["sku"] = "KB-2205", ["name"] = "Mechanical Keyboard",    ["warehouse"] = "Warsaw", ["stock"] = "38",  ["price"] = "$89.50" },
-            new() { ["sku"] = "HU-3310", ["name"] = "USB-C Hub 7-in-1",       ["warehouse"] = "Warsaw", ["stock"] = "76",  ["price"] = "$45.00" },
-            new() { ["sku"] = "MS-4470", ["name"] = "27\" 4K Monitor Stand",  ["warehouse"] = "Krakow", ["stock"] = "12",  ["price"] = "$129.00" },
-            new() { ["sku"] = "WC-5521", ["name"] = "Full HD Webcam",         ["warehouse"] = "Gdansk", ["stock"] = "210", ["price"] = "$59.00" }
+            new() { ["name"] = "Laptop", ["stock"] = "12", ["price"] = "$900" },
+            new() { ["name"] = "Monitor", ["stock"] = "30", ["price"] = "$250" },
+            new() { ["name"] = "Keyboard", ["stock"] = "45", ["price"] = "$40" }
         };
 
         Document
@@ -32,59 +45,54 @@ public class DynamicCompositionConfigurableTablesExample
             {
                 document.Page(page =>
                 {
-                    page.MinSize(new PageSize(720, 0));
-                    page.MaxSize(new PageSize(720, 1000));
-                    page.DefaultTextStyle(x => x.FontSize(16));
+                    page.MinSize(new PageSize(500, 0));
+                    page.MaxSize(new PageSize(500, 1000));
+                    page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
 
-                    page.Content()
-                        .Table(table =>
+                    page.Content().Table(table =>
+                    {
+                        table.Columns(columns =>
                         {
-                            table.Columns(columns =>
+                            foreach (var column in reportColumns)
                             {
-                                foreach (var column in reportColumns)
-                                {
-                                    if (column.IsConstantWidth)
-                                        columns.Fixed(column.Size);
-                                    else
-                                        columns.Flex(column.Size);
-                                }
-                            });
-
-                            table.Header(header =>
-                            {
-                                foreach (var column in reportColumns)
-                                    header.Cell().Style(HeaderCell).Text(column.Header);
-
-                                static IContainer HeaderCell(IContainer container)
-                                {
-                                    return container
-                                        .Background(Colors.Blue.Darken2)
-                                        .DefaultTextStyle(x => x.FontColor(Colors.White).SemiBold())
-                                        .PaddingVertical(8)
-                                        .PaddingHorizontal(10);
-                                }
-                            });
-
-                            foreach (var product in products)
-                            {
-                                foreach (var column in reportColumns)
-                                    table.Cell().Style(Cell).Text(product.GetValueOrDefault(column.PropertyName));
-                            }
-
-                            static IContainer Cell(IContainer container)
-                            {
-                                return container
-                                    .BorderBottom(1)
-                                    .BorderColor(Colors.Grey.Lighten2)
-                                    .PaddingVertical(8)
-                                    .PaddingHorizontal(10);
+                                if (column.Width is float width)
+                                    columns.Fixed(width);
+                                else
+                                    columns.Flex();
                             }
                         });
+
+                        table.Header(header =>
+                        {
+                            foreach (var column in reportColumns)
+                                header.Cell().Style(HeaderCell).Text(column.Header);
+                        });
+
+                        foreach (var product in products)
+                        {
+                            foreach (var column in reportColumns)
+                            {
+                                table.Cell()
+                                    .Style(Cell)
+                                    .Text(product.GetValueOrDefault(column.Property));
+                            }
+                        }
+
+                        IContainer HeaderCell(IContainer container) => container
+                            .Background(Colors.LightBlue.Lighten4)
+                            .Padding(8)
+                            .DefaultTextStyle(x => x.Bold());
+
+                        IContainer Cell(IContainer container) => container
+                            .BorderBottom(1)
+                            .BorderColor(Colors.Grey.Lighten2)
+                            .Padding(8);
+                    });
                 });
             })
-            .GenerateImages(x => "dynamic-composition-runtime-columns.webp", new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.Best, RasterDpi = 144 });
+            .GenerateImages(x => fileName, new ImageGenerationSettings() { ImageFormat = ImageFormat.Webp, ImageCompressionQuality = ImageCompressionQuality.VeryHigh, RasterDpi = 144 });
     }
 }
 
-public sealed record ReportColumn(string Header, bool IsConstantWidth, float Size, string PropertyName);
+public record ReportColumn(string Property, string Header, float? Width = null);
