@@ -32,7 +32,7 @@ public class DocumentOperationExamples
     {
         DocumentOperation
             .Load("document.pdf")
-            .AddOverlay("watermark.pdf")
+            .Merge("appendix.pdf")
             .Save("result.pdf");
 
         Assert.That(File.Exists("result.pdf"));
@@ -45,7 +45,7 @@ public class DocumentOperationExamples
 
         byte[] result = DocumentOperation
             .Load(document)
-            .AddOverlay("watermark.pdf")
+            .Merge("appendix.pdf")
             .Save();
 
         Assert.That(result, Is.Not.Empty);
@@ -56,7 +56,7 @@ public class DocumentOperationExamples
     {
         DocumentOperation
             .Load("protected.pdf", password: "password")
-            .AddOverlay("watermark.pdf")
+            .Merge("appendix.pdf")
             .Save("result.pdf");
 
         Assert.That(File.Exists("result.pdf"));
@@ -88,8 +88,8 @@ public class DocumentOperationExamples
     {
         DocumentOperation
             .Load("document.pdf")
-            .Merge("terms.pdf")
-            .Merge("appendix.pdf")
+            .Merge("terms.pdf")            // all pages
+            .Merge("appendix.pdf", "1,3")  // only selected pages
             .Save("merged.pdf");
 
         Assert.That(File.Exists("merged.pdf"));
@@ -110,17 +110,6 @@ public class DocumentOperationExamples
         operation.Save("invoices.pdf");
 
         Assert.That(File.Exists("invoices.pdf"));
-    }
-
-    [Test]
-    public void MergeSelected()
-    {
-        DocumentOperation
-            .Load("document.pdf", "1-5")
-            .Merge("appendix.pdf", "1,3")
-            .Save("merged.pdf");
-
-        Assert.That(File.Exists("merged.pdf"));
     }
 
     [Test]
@@ -213,8 +202,22 @@ public class DocumentOperationExamples
     [Test]
     public void AttachmentPdfA()
     {
+        // step 1: generate a document that complies with PDF/A-3b
+        Document
+            .Create(document =>
+            {
+                document.PDFA_Conformance(PDFA_Conformance.PDFA_3B);
+
+                document.Page(page =>
+                {
+                    page.Content().Text("Invoice");
+                });
+            })
+            .GeneratePdf("invoice.pdf");
+
+        // step 2: attach the file and describe its relationship
         DocumentOperation
-            .Load("document.pdf")
+            .Load("invoice.pdf")
             .AddAttachment(new DocumentAttachment
             {
                 FilePath = "invoice.xml",
