@@ -32,7 +32,7 @@ public class DocumentOperationExamples
     {
         DocumentOperation
             .Load("document.pdf")
-            .Merge("appendix.pdf")
+            // changes to the document
             .Save("result.pdf");
 
         Assert.That(File.Exists("result.pdf"));
@@ -41,14 +41,23 @@ public class DocumentOperationExamples
     [Test]
     public void InMemory()
     {
-        byte[] document = File.ReadAllBytes("document.pdf");
+        // generate the document without saving it on the disk
+        byte[] input = Document
+            .Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Content().Text("Created in memory");
+                });
+            })
+            .GeneratePdf();
 
-        byte[] result = DocumentOperation
-            .Load(document)
-            .Merge("appendix.pdf")
+        byte[] output = DocumentOperation
+            .Load(input)
+            // changes to the document
             .Save();
 
-        Assert.That(result, Is.Not.Empty);
+        Assert.That(output, Is.Not.Empty);
     }
 
     [Test]
@@ -56,7 +65,7 @@ public class DocumentOperationExamples
     {
         DocumentOperation
             .Load("protected.pdf", password: "password")
-            .Merge("appendix.pdf")
+            // changes to the document
             .Save("result.pdf");
 
         Assert.That(File.Exists("result.pdf"));
@@ -247,9 +256,9 @@ public class DocumentOperationExamples
 
         // step 2: extend its metadata
         var metadata = @"
-            <custom:Metadata xmlns:custom='http://example.com/custom'>
+            <rdf:Description rdf:about='' xmlns:custom='http://example.com/custom'>
                 <custom:Value>Example metadata</custom:Value>
-            </custom:Metadata>";
+            </rdf:Description>";
 
         DocumentOperation
             .Load("invoice.pdf")
