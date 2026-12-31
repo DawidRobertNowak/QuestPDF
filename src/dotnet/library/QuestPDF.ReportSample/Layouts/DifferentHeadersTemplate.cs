@@ -7,17 +7,12 @@ namespace QuestPDF.ReportSample.Layouts
 {
     public class DifferentHeadersTemplate : IDocument
     {
-        public DocumentMetadata GetMetadata() => DocumentMetadata.Default;
-        public DocumentSettings GetSettings() => DocumentSettings.Default;
-
         public void Compose(IDocumentContainer container)
         {
             container
                 .Page(page =>
                 {
                     page.Margin(40);
-
-                    page.Size(PageSizes.A4);
 
                     page.Header().Compose(Header);
                     page.Content().Compose(Content);

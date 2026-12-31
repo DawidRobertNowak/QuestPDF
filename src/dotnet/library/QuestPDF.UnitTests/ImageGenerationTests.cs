@@ -94,12 +94,14 @@ namespace QuestPDF.UnitTests
             // the same settings object may be shared by many documents
             var settings = new DocumentSettings { ImageRasterDpi = 288 };
             
+#pragma warning disable CS0618 // the obsolete method keeps working, and it is the way to share one settings object
             var document = Document
                 .Create(document => document.Page(page =>
                 {
                     page.Content().Image("Resources/photo.jpg");
                 }))
                 .WithSettings(settings);
+#pragma warning restore CS0618
 
             var pdfSizeBefore = document.GeneratePdf().Length;
             document.GenerateImages(new ImageGenerationSettings { RasterDpi = 36 }).ToList();
@@ -107,6 +109,22 @@ namespace QuestPDF.UnitTests
             
             Assert.That(settings.ImageRasterDpi, Is.EqualTo(288));
             Assert.That(pdfSizeAfter, Is.EqualTo(pdfSizeBefore));
+        }
+        
+        [TestCase(0)]
+        [TestCase(-5)]
+        public void RasterDpiMustBeGreaterThanZero(int dpi)
+        {
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new ImageGenerationSettings { RasterDpi = dpi });
+            Assert.That(exception.Message, Does.StartWith("The RasterDpi value must be greater than zero. (Parameter 'value')"));
+        }
+        
+        [TestCase(0)]
+        [TestCase(-5)]
+        public void ImageRasterDpiOfDocumentMustBeGreaterThanZero(int dpi)
+        {
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new DocumentSettings { ImageRasterDpi = dpi });
+            Assert.That(exception.Message, Does.StartWith("The ImageRasterDpi value must be greater than zero. (Parameter 'value')"));
         }
         
         [TestCase(ImageFormat.Png)]

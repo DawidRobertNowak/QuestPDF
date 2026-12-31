@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using QuestPDF.Drawing.Exceptions;
 using QuestPDF.Elements;
 using QuestPDF.Elements.Text;
@@ -115,7 +114,7 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.clampLines"]/*' />
         public TextBlockDescriptor ClampLines(int maxLines, string ellipsis = TextDescriptor.DefaultLineClampEllipsis)
         {
-            Guard.NotNegative(maxLines);
+            Guard.Positive(maxLines);
             
             TextBlock.LineClamp = maxLines;
             TextBlock.LineClampEllipsis = ellipsis ?? TextDescriptor.DefaultLineClampEllipsis;
@@ -178,19 +177,25 @@ namespace QuestPDF.Fluent
         /// <summary>
         /// Applies a consistent text style for the whole content within this <see cref="TextExtensions.Text">Text</see> element.
         /// </summary>
+        /// <remarks>
+        /// When called more than once, the styles are combined. If they set the same attribute, the last call takes precedence.
+        /// </remarks>
         /// <param name="style">The TextStyle object to override the default inherited text style.</param>
         public void DefaultTextStyle(TextStyle style)
         {
-            DefaultStyle = style;
+            DefaultStyle = style.ApplyInheritedStyle(DefaultStyle ?? TextStyle.Default);
         }
         
         /// <summary>
         /// Applies a consistent text style for the whole content within this <see cref="TextExtensions.Text">Text</see> element.
         /// </summary>
+        /// <remarks>
+        /// When called more than once, the styles are combined. If they set the same attribute, the last call takes precedence.
+        /// </remarks>
         /// <param name="handler">Handler to modify the default inherited text style.</param>
         public void DefaultTextStyle(Func<TextStyle, TextStyle> style)
         {
-            DefaultStyle = style(TextStyle.Default);
+            DefaultTextStyle(style(TextStyle.Default));
         }
   
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.alignment.left"]/*' />
@@ -232,6 +237,8 @@ namespace QuestPDF.Fluent
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.clampLines"]/*' />
         public void ClampLines(int maxLines, string ellipsis = DefaultLineClampEllipsis)
         {
+            Guard.Positive(maxLines);
+            
             TextBlock.LineClamp = maxLines;
             TextBlock.LineClampEllipsis = ellipsis;
         }
@@ -303,7 +310,7 @@ namespace QuestPDF.Fluent
         /// When this is the last item, the text ends with an empty line.
         /// </remarks>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.spanDescriptor"]/*' />
-        [Obsolete("This method has been deprecated since version 2026.12. It adds a line break after the text, so when it is the last item, the text ends with an empty line. Please use the Span method and put the line break character between lines, for example: text.Span(\"First line\\nSecond line\"). To get exactly the same result as before, use Span(text + \"\\n\").")]
+        [Obsolete("This method has been deprecated since version 2027.1. It adds a line break after the text, so when it is the last item, the text ends with an empty line. Please use the Span method and put the line break character between lines, for example: text.Span(\"First line\\nSecond line\"). To get exactly the same result as before, use Span(text + \"\\n\").")]
         [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         [ExcludeFromCodeCoverage]
         public TextSpanDescriptor Line(string? text)
@@ -319,7 +326,7 @@ namespace QuestPDF.Fluent
         /// An empty line appears only when the preceding text already ends with a line break.
         /// </remarks>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.spanDescriptor"]/*' />
-        [Obsolete("This method has been deprecated since version 2026.12. It adds a line break, which produces an empty line only when the preceding text already ends with a line break. Please use the Span method with the line break character, for example: text.Span(\"\\n\"). To add space between paragraphs, use the ParagraphSpacing method.")]
+        [Obsolete("This method has been deprecated since version 2027.1. It adds a line break, which produces an empty line only when the preceding text already ends with a line break. Please use the Span method with the line break character, for example: text.Span(\"\\n\"). To add space between paragraphs, use the ParagraphSpacing method.")]
         [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         [ExcludeFromCodeCoverage]
         public TextSpanDescriptor EmptyLine()
@@ -348,22 +355,8 @@ namespace QuestPDF.Fluent
             if (section != null || context.IsInitialRenderingPhase)
                 return section;
 
-            const int maxListedSections = 20;
-            
-            var availableSections = context.GetLocationNames();
-            var listedSections = string.Join(", ", availableSections.Take(maxListedSections).Select(x => $"'{x}'"));
-            
-            if (availableSections.Count > maxListedSections)
-                listedSections += $" and {availableSections.Count - maxListedSections} more";
-            
-            var availableSectionsDescription = availableSections.Count == 0 
-                ? "The document does not contain any sections." 
-                : $"Sections available in the document: {listedSections}.";
-            
             throw new DocumentDrawingException(
-                $"A page number in the text refers to the section '{sectionName}', but the document does not contain a section with this name. " +
-                $"{availableSectionsDescription} " +
-                $"Please check the spelling (section names are case-sensitive) and make sure that the content marked with the Section method is placed in the document.");
+                $"A page number in the text refers to the section '{sectionName}', but {context.DescribeMissingSection()}");
         }
         
         /// <summary>
@@ -416,7 +409,7 @@ namespace QuestPDF.Fluent
         /// Appends text showing the page number relative to the beginning of the given <see cref="ElementExtensions.Section">Section</see>.
         /// </summary>
         /// <example>
-        /// For a section spanning pages 20 to 50, page 35 will show as 15.
+        /// For a section spanning pages 20 to 50, page 35 will show as 16.
         /// </example>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="param.sectionName"]/*' />
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.pageNumberDescriptor"]/*' />
@@ -429,7 +422,7 @@ namespace QuestPDF.Fluent
         /// Appends text showing the total number of pages within the given <see cref="ElementExtensions.Section">Section</see>.
         /// </summary>
         /// <example>
-        /// For a section spanning pages 20 to 50, the total is 30 pages.
+        /// For a section spanning pages 20 to 50, the total is 31 pages.
         /// </example>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="param.sectionName"]/*' />
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.pageNumberDescriptor"]/*' />
@@ -441,6 +434,7 @@ namespace QuestPDF.Fluent
         /// <summary>
         /// Creates a clickable text that navigates the user to a specified <see cref="ElementExtensions.Section">Section</see>.
         /// </summary>
+        /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="sectionLink.remarks"]/*' />
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="param.sectionName"]/*' />
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="text.returns.spanDescriptor"]/*' />
         public TextSpanDescriptor SectionLink(string? text, string sectionName)

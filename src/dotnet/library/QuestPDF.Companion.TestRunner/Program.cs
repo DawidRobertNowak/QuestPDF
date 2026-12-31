@@ -17,9 +17,9 @@ await RunSimpleDocument();
 Task RunGenericException()
 {
     return Document
-        .Create(container =>
+        .Create(document =>
         {
-            container.Page(page =>
+            document.Page(page =>
             {
                 page.Content()
                     .PaddingVertical(1.Cm())
@@ -40,13 +40,11 @@ Task RunGenericException()
 Task RunLayoutError()
 {
     return Document
-        .Create(container =>
+        .Create(document =>
         {
-            container.Page(page =>
+            document.Page(page =>
             {
-                page.Size(PageSizes.A4);
                 page.Margin(2.Cm());
-                page.PageColor(Colors.White);
                 page.DefaultTextStyle(x => x.FontSize(20));
 
                 page.Content()
@@ -70,13 +68,11 @@ Task RunLayoutError()
 Task RunSimpleDocument()
 {
     return Document
-        .Create(container =>
+        .Create(document =>
         {
-            container.Page(page =>
+            document.Page(page =>
             {
-                page.Size(PageSizes.A4);
                 page.Margin(2.Cm());
-                page.PageColor(Colors.White);
                 page.DefaultTextStyle(x => x.FontSize(20));
         
                 page.Header()
@@ -135,9 +131,9 @@ Task RunDocumentWithMultiplePages()
 Task RunMergedDocument()
 {
     var document1 = Document
-        .Create(container =>
+        .Create(document =>
         {
-            container.Page(page =>
+            document.Page(page =>
             {
                 page.Content()
                     .Text("Page 1!")
@@ -145,9 +141,9 @@ Task RunMergedDocument()
             });
         });
     var document2 = Document
-        .Create(container =>
+        .Create(document =>
         {
-            container.Page(page =>
+            document.Page(page =>
             {
                 page.Content()
                     .Text("Page 2!")

@@ -1,9 +1,11 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using QuestPDF.Elements;
 using QuestPDF.Elements.Text;
 using QuestPDF.Elements.Text.Items;
 using QuestPDF.Fluent;
+using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 namespace QuestPDF.UnitTests;
@@ -32,6 +34,43 @@ public class TextDescriptorTests
     public void ParagraphFirstLineIndentationOfRichTextValidatesValue()
     {
         AssertGuard.NotNegative(x => EmptyContainer.Create().Text(text => text.ParagraphFirstLineIndentation(x)));
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void ClampLinesOfSimpleTextMustBeGreaterThanZero(int maxLines)
+    {
+        var text = EmptyContainer.Create().Text("text");
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => text.ClampLines(maxLines));
+        Assert.That(exception.Message, Does.StartWith("The ClampLines value must be greater than zero. (Parameter 'maxLines')"));
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void ClampLinesOfRichTextMustBeGreaterThanZero(int maxLines)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => EmptyContainer.Create().Text(text => text.ClampLines(maxLines)));
+        Assert.That(exception.Message, Does.StartWith("The ClampLines value must be greater than zero. (Parameter 'maxLines')"));
+    }
+
+    [Test]
+    public void DefaultTextStylesOfRichTextAreCombined()
+    {
+        var container = EmptyContainer.Create();
+
+        container.Text(text =>
+        {
+            text.DefaultTextStyle(x => x.FontColor(Colors.Red.Medium).FontSize(10));
+            text.DefaultTextStyle(TextStyle.Default.Bold());
+            text.DefaultTextStyle(x => x.FontSize(20));
+        });
+
+        var style = ((DefaultTextStyle)container.Child!).TextStyle;
+
+        Assert.That(style.Color, Is.EqualTo(Colors.Red.Medium));
+        Assert.That(style.FontWeight, Is.EqualTo(FontWeight.Bold));
+        Assert.That(style.Size, Is.EqualTo(20));
     }
 
     #region Obsolete Line And EmptyLine

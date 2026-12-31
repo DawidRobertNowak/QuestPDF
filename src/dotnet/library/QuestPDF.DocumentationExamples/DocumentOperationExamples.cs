@@ -15,9 +15,12 @@ public class DocumentOperationExamples
         GenerateSampleDocument("appendix.pdf", "Appendix", 3);
         GenerateWatermark("watermark.pdf");
 
+        foreach (var number in Enumerable.Range(1, 3))
+            GenerateSampleDocument($"invoice{number}.pdf", $"Invoice {number}", 1);
+
         DocumentOperation
-            .LoadFile("document.pdf")
-            .Encrypt(new DocumentOperation.Encryption256Bit { UserPassword = "password", OwnerPassword = "owner-password" })
+            .Load("document.pdf")
+            .Encrypt(new DocumentEncryption { UserPassword = "password", OwnerPassword = "owner-password" })
             .Save("protected.pdf");
 
         File.WriteAllText("data.csv", "Product,Price");
@@ -28,30 +31,42 @@ public class DocumentOperationExamples
     public void LoadAndSave()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .TakePages("1-3")
-            .Save("selected.pdf");
+            .Load("document.pdf")
+            .AddOverlay("watermark.pdf")
+            .Save("result.pdf");
 
-        Assert.That(File.Exists("selected.pdf"));
+        Assert.That(File.Exists("result.pdf"));
+    }
+
+    [Test]
+    public void InMemory()
+    {
+        byte[] document = File.ReadAllBytes("document.pdf");
+
+        byte[] result = DocumentOperation
+            .Load(document)
+            .AddOverlay("watermark.pdf")
+            .Save();
+
+        Assert.That(result, Is.Not.Empty);
     }
 
     [Test]
     public void LoadProtected()
     {
         DocumentOperation
-            .LoadFile("protected.pdf", "password")
-            .TakePages("1-3")
-            .Save("selected.pdf");
+            .Load("protected.pdf", password: "password")
+            .AddOverlay("watermark.pdf")
+            .Save("result.pdf");
 
-        Assert.That(File.Exists("selected.pdf"));
+        Assert.That(File.Exists("result.pdf"));
     }
 
     [Test]
     public void TakePages()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .TakePages("1,3,5-10")
+            .Load("document.pdf", "1,3,5-10")
             .Save("selected.pdf");
 
         Assert.That(File.Exists("selected.pdf"));
@@ -61,7 +76,7 @@ public class DocumentOperationExamples
     public void Linearize()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
+            .Load("document.pdf")
             .Linearize()
             .Save("web-optimized.pdf");
 
@@ -72,21 +87,37 @@ public class DocumentOperationExamples
     public void Merge()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .MergeFile("terms.pdf")
-            .MergeFile("appendix.pdf")
+            .Load("document.pdf")
+            .Merge("terms.pdf")
+            .Merge("appendix.pdf")
             .Save("merged.pdf");
 
         Assert.That(File.Exists("merged.pdf"));
     }
 
     [Test]
+    public void MergeMany()
+    {
+        string[] files = ["invoice1.pdf", "invoice2.pdf", "invoice3.pdf"];
+
+        // load the first file
+        var operation = DocumentOperation.Load(files[0]);
+
+        // add the remaining ones
+        foreach (var file in files.Skip(1))
+            operation.Merge(file);
+
+        operation.Save("invoices.pdf");
+
+        Assert.That(File.Exists("invoices.pdf"));
+    }
+
+    [Test]
     public void MergeSelected()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .TakePages("1-5")
-            .MergeFile("appendix.pdf", "1,3")
+            .Load("document.pdf", "1-5")
+            .Merge("appendix.pdf", "1,3")
             .Save("merged.pdf");
 
         Assert.That(File.Exists("merged.pdf"));
@@ -96,11 +127,22 @@ public class DocumentOperationExamples
     public void Overlay()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .OverlayFile(new DocumentOperation.LayerConfiguration
+            .Load("document.pdf")
+            .AddOverlay("watermark.pdf")
+            .Save("with-watermark.pdf");
+
+        Assert.That(File.Exists("with-watermark.pdf"));
+    }
+
+    [Test]
+    public void OverlayOptions()
+    {
+        DocumentOperation
+            .Load("document.pdf")
+            .AddOverlay(new DocumentOverlay
             {
                 FilePath = "watermark.pdf",
-                RepeatSourcePages = "1"
+                TargetPages = "2-z"
             })
             .Save("with-watermark.pdf");
 
@@ -111,8 +153,8 @@ public class DocumentOperationExamples
     public void Encrypt()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .Encrypt(new DocumentOperation.Encryption256Bit
+            .Load("document.pdf")
+            .Encrypt(new DocumentEncryption
             {
                 UserPassword = "user-password",
                 OwnerPassword = "owner-password",
@@ -128,7 +170,7 @@ public class DocumentOperationExamples
     public void Decrypt()
     {
         DocumentOperation
-            .LoadFile("protected.pdf", "password")
+            .Load("protected.pdf", password: "password")
             .Decrypt()
             .Save("decrypted.pdf");
 
@@ -136,22 +178,22 @@ public class DocumentOperationExamples
     }
 
     [Test]
-    public void RemoveRestrictions()
+    public void RemoveSignatures()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .RemoveRestrictions()
-            .Save("unrestricted.pdf");
+            .Load("document.pdf")
+            .RemoveSignatures()
+            .Save("unsigned.pdf");
 
-        Assert.That(File.Exists("unrestricted.pdf"));
+        Assert.That(File.Exists("unsigned.pdf"));
     }
 
     [Test]
     public void Attachment()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .AddAttachment(new DocumentOperation.DocumentAttachment
+            .Load("document.pdf")
+            .AddAttachment(new DocumentAttachment
             {
                 FilePath = "data.csv",
                 Description = "Supporting data table"
@@ -165,12 +207,12 @@ public class DocumentOperationExamples
     public void AttachmentPdfA()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .AddAttachment(new DocumentOperation.DocumentAttachment
+            .Load("document.pdf")
+            .AddAttachment(new DocumentAttachment
             {
                 FilePath = "invoice.xml",
                 Description = "Invoice data",
-                Relationship = DocumentOperation.DocumentAttachmentRelationship.Alternative
+                Relationship = DocumentAttachmentRelationship.Alternative
             })
             .Save("with-attachment.pdf");
 
@@ -184,14 +226,12 @@ public class DocumentOperationExamples
         Document
             .Create(document =>
             {
+                document.PDFA_Conformance(PDFA_Conformance.PDFA_3B);
+
                 document.Page(page =>
                 {
                     page.Content().Text("Your invoice content");
                 });
-            })
-            .WithSettings(new DocumentSettings
-            {
-                PDFA_Conformance = PDFA_Conformance.PDFA_3B
             })
             .GeneratePdf("invoice.pdf");
 
@@ -202,7 +242,7 @@ public class DocumentOperationExamples
             </custom:Metadata>";
 
         DocumentOperation
-            .LoadFile("invoice.pdf")
+            .Load("invoice.pdf")
             .ExtendMetadata(metadata)
             .Save("with-metadata.pdf");
 
@@ -213,21 +253,15 @@ public class DocumentOperationExamples
     public void Combined()
     {
         DocumentOperation
-            .LoadFile("document.pdf")
-            .TakePages("1-5")
-            .MergeFile("appendix.pdf")
-            .OverlayFile(new DocumentOperation.LayerConfiguration
-            {
-                FilePath = "watermark.pdf",
-                RepeatSourcePages = "1"
-            })
-            .AddAttachment(new DocumentOperation.DocumentAttachment
+            .Load("document.pdf", "1-5")
+            .Merge("appendix.pdf")
+            .AddOverlay("watermark.pdf")
+            .AddAttachment(new DocumentAttachment
             {
                 FilePath = "data.csv"
             })
-            .Encrypt(new DocumentOperation.Encryption256Bit
+            .Encrypt(new DocumentEncryption
             {
-                OwnerPassword = "owner-password",
                 AllowContentExtraction = false
             })
             .Linearize()

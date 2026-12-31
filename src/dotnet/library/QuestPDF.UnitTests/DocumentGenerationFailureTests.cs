@@ -2,8 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using QuestPDF.Drawing;
+using QuestPDF.Drawing.Exceptions;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace QuestPDF.UnitTests;
 
@@ -58,4 +61,61 @@ public class DocumentGenerationFailureTests
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
     }
+
+    #region Releasing content
+
+    // Content that holds resources, such as images, must be released also when the generation fails.
+    // Otherwise, the resources stay in memory until the garbage collector runs.
+
+    [Test]
+    public void MergedDocumentReleasesItsDocumentsWhenAnotherOneFails()
+    {
+        var content = new DisposableContent();
+
+        var composed = Document.Create(document => document.Page(page => page.Content().Element(content)));
+        var failing = Document.Create(_ => throw new InvalidOperationException());
+
+        Assert.Throws<InvalidOperationException>(() => Document.Merge(composed, failing).GeneratePdf());
+
+        Assert.That(content.IsDisposed, Is.True);
+    }
+
+    [Test]
+    public void DocumentRejectedForMissingPdfUaTitleReleasesItsContent()
+    {
+        // the document is composed before its title and language are known, so its content already exists when it is rejected
+        var background = new DisposableContent();
+        var content = new DisposableContent();
+
+        var document = Document.Create(document =>
+        {
+            document.PDFUA_Conformance(PDFUA_Conformance.PDFUA_1);
+
+            document.Page(page =>
+            {
+                page.Background().Element(background);
+                page.Content().Element(content);
+            });
+        });
+
+        Assert.Throws<DocumentComposeException>(() => document.GeneratePdf());
+
+        Assert.That(background.IsDisposed, Is.True);
+        Assert.That(content.IsDisposed, Is.True);
+    }
+
+    private sealed class DisposableContent : Element, IDisposable
+    {
+        public bool IsDisposed { get; private set; }
+
+        internal override SpacePlan Measure(Size availableSpace) => SpacePlan.FullRender(0, 0);
+
+        internal override void Draw(Size availableSpace)
+        {
+        }
+
+        public void Dispose() => IsDisposed = true;
+    }
+
+    #endregion
 }

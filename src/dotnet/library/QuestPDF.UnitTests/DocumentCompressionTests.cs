@@ -12,8 +12,10 @@ public class DocumentCompressionTests
     [Test]
     public void Test()
     {
-        var document = Document.Create(document =>
+        Document CreateDocument(bool compress) => Document.Create(document =>
         {
+            document.CompressDocument(compress);
+            
             document.Page(page =>
             {
                 page.Size(PageSizes.A4);
@@ -32,7 +34,7 @@ public class DocumentCompressionTests
         // A single generation takes only a few milliseconds, and can be easily disturbed by JIT, GC or other processes.
         // Alternate both variants and compare their fastest runs, as noise can only make a run slower.
         var runs = Enumerable
-            .Range(0, 10)
+            .Range(0, 25)
             .Select(_ => (withoutCompression: Measure(compress: false), withCompression: Measure(compress: true)))
             .ToList();
 
@@ -50,8 +52,7 @@ public class DocumentCompressionTests
         {
             var stopwatch = Stopwatch.StartNew();
             
-            var size = document
-                .WithSettings(new DocumentSettings { CompressDocument = compress })
+            var size = CreateDocument(compress)
                 .GeneratePdf()
                 .Length;
             

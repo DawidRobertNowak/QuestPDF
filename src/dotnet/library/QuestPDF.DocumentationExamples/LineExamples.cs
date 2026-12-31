@@ -18,7 +18,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content().Row(row =>
                     {
@@ -45,7 +44,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content().Column(column =>
                     {
@@ -72,7 +70,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content().Width(200).Column(column =>
                     {
@@ -98,7 +95,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content()
                         .Width(200)
@@ -121,7 +117,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content()
                         .Width(200)
@@ -144,7 +139,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content().Width(200).Column(column =>
                     {
@@ -171,7 +165,6 @@ public class LineExamples
                     page.MaxSize(new PageSize(1000, 1000));
                     page.DefaultTextStyle(x => x.FontSize(20));
                     page.Margin(25);
-                    page.PageColor(Colors.White);
 
                     page.Content()
                         .Width(300)

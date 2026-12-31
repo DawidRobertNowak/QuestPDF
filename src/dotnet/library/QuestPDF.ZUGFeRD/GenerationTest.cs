@@ -12,38 +12,34 @@ public class Tests
         // To learn more about the QuestPDF licensing, please visit:
         // https://www.questpdf.com/pricing.html
         QuestPDF.Settings.License = LicenseType.Community;
-        
-        Document
+
+        var invoice = Document
             .Create(document =>
             {
+                document.Title("Conformance Test: ZUGFeRD");
+                document.Author("SampleCompany");
+                document.Subject("ZUGFeRD Test Document");
+                document.Language("en-US");
+                
+                document.PDFA_Conformance(PDFA_Conformance.PDFA_3B);
+                
                 document.Page(page =>
                 {
                     page.Content().Text("Your invoice content");
                 });
-            })
-            .WithMetadata(new DocumentMetadata
-            {
-                Title = "Conformance Test: ZUGFeRD",
-                Author = "SampleCompany",
-                Subject = "ZUGFeRD Test Document",
-                Language = "en-US"
-            })
-            .WithSettings(new DocumentSettings
-            {
-                PDFA_Conformance = PDFA_Conformance.PDFA_3B
-            })
-            .GeneratePdf("invoice.pdf");
-        
+            });
+
+        // the invoice is generated in memory, with no intermediate file
         DocumentOperation
-            .LoadFile("invoice.pdf")
-            .AddAttachment(new DocumentOperation.DocumentAttachment
+            .Load(invoice.GeneratePdf())
+            .AddAttachment(new DocumentAttachment
             {
                 Key = "factur-zugferd",
                 FilePath = "resource-factur-x.xml",
                 AttachmentName = "factur-x.xml",
                 MimeType = "text/xml",
                 Description = "Factur-X Invoice",
-                Relationship = DocumentOperation.DocumentAttachmentRelationship.Source,
+                Relationship = DocumentAttachmentRelationship.Source,
                 CreationDate = DateTime.UtcNow,
                 ModificationDate = DateTime.UtcNow
             })

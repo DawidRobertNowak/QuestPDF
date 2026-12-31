@@ -190,6 +190,12 @@ public class ImageExamples
         Document
             .Create(document =>
             {
+                // default: ImageCompressionQuality.High
+                document.ImageCompressionQuality(ImageCompressionQuality.Medium);
+                
+                // default: 288
+                document.ImageRasterDpi(14);
+                
                 document.Page(page =>
                 {
                     page.Content().Image("Resources/Photos/photo.jpg");

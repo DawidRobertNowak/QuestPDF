@@ -250,19 +250,21 @@ namespace QuestPDF.Fluent
         /// Applies a default text style to all <see cref="TextExtensions.Text">Text</see> elements within the page set.
         /// </summary>
         /// <remarks>
-        /// Use this method to achieve consistent text styling across entire document.
+        /// <para>Use this method to achieve consistent text styling across entire document.</para>
+        /// <para>When called more than once, the styles are combined. If they set the same attribute, the last call takes precedence.</para>
         /// </remarks>
-        /// <param name="handler">A delegate to adjust the global text style attributes.</param>
+        /// <param name="textStyle">The global text style attributes.</param>
         public void DefaultTextStyle(TextStyle textStyle)
         {
-            Page.DefaultTextStyle = textStyle;
+            Page.DefaultTextStyle = textStyle.ApplyInheritedStyle(Page.DefaultTextStyle);
         }
         
         /// <summary>
         /// Applies a default text style to all <see cref="TextExtensions.Text(IContainer, string)">Text</see> elements within the page set.
         /// </summary>
         /// <remarks>
-        /// Use this method to achieve consistent text styling across entire document.
+        /// <para>Use this method to achieve consistent text styling across entire document.</para>
+        /// <para>When called more than once, the styles are combined. If they set the same attribute, the last call takes precedence.</para>
         /// </remarks>
         /// <param name="handler">A handler to adjust the global text style attributes.</param>
         public void DefaultTextStyle(Func<TextStyle, TextStyle> handler)
@@ -272,29 +274,49 @@ namespace QuestPDF.Fluent
         
         /// <summary>
         /// Applies a left-to-right (LTR) content direction to all elements within the page set.
+        /// It takes precedence over the content direction of the document.
         /// <a href="https://www.questpdf.com/api-reference/page/settings.html#content-direction">Learn more</a>
         /// </summary>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="contentDirection.ltr.remarks"]/*' />
-        public void ContentFromLeftToRight()
+        public void ContentDirectionFromLeftToRight()
         {
             Page.ContentDirection = ContentDirection.LeftToRight;
         }
         
         /// <summary>
         /// Applies a right-to-left (RTL) content direction to all elements within the page set.
+        /// It takes precedence over the content direction of the document.
         /// <a href="https://www.questpdf.com/api-reference/page/settings.html#content-direction">Learn more</a>
         /// </summary>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="contentDirection.rtl.remarks"]/*' />
-        public void ContentFromRightToLeft()
+        public void ContentDirectionFromRightToLeft()
         {
             Page.ContentDirection = ContentDirection.RightToLeft;
         }
-        
+
+        [Obsolete("This method has been renamed since version 2027.1. Please use the ContentDirectionFromLeftToRight method.")]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        [ExcludeFromCodeCoverage]
+        public void ContentFromLeftToRight()
+        {
+            ContentDirectionFromLeftToRight();
+        }
+
+        [Obsolete("This method has been renamed since version 2027.1. Please use the ContentDirectionFromRightToLeft method.")]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        [ExcludeFromCodeCoverage]
+        public void ContentFromRightToLeft()
+        {
+            ContentDirectionFromRightToLeft();
+        }
+
         /// <summary>
-        /// Sets a background color of the page, which is white by default.
+        /// Sets a background color of the page. By default, the page has no background color.
         /// </summary>
         /// <remarks>
-        /// When working with file formats that support the alpha channel, it is possible to set the color to <see cref="Colors.Transparent" /> if necessary.
+        /// <para>A page without a background color looks white in PDF documents.</para>
+        /// <para>Generated images also get a white background, unless the <see cref="ImageGenerationSettings.UseTransparentBackground"/> setting is enabled.</para>
+        /// <para>Generated SVG images do not get any background.</para>
         /// </remarks>
         /// <include file='../Resources/Documentation.xml' path='documentation/doc[@for="colorParam"]/*' />
         public void PageColor(Color color)
@@ -404,16 +426,50 @@ namespace QuestPDF.Fluent
         /// The length of each set depends on its content.
         /// </summary>
         /// <remarks>
-        /// By leveraging multiple page sets, you can produce documents containing pages of distinct sizes and characteristics.
+        /// <para>By leveraging multiple page sets, you can produce documents containing pages of distinct sizes and characteristics.</para>
+        /// <para>Call this method directly inside the <see cref="Document.Create">Document.Create</see> handler or the <see cref="IDocument.Compose">Compose</see> method of a class, at least once: a document without pages cannot be generated.</para>
+        /// <para>This method cannot be called inside the handler of another Page method. To start a new page inside the same page set, use the <see cref="ElementExtensions.PageBreak">PageBreak</see> element.</para>
         /// </remarks>
+        /// <param name="document">The document to which the page set is added.</param>
         /// <param name="handler">Delegate to define page content (layout and visual elements).</param>
         /// <returns>Continuation of the Document API chain, permitting the definition of other page sets.</returns>
         public static IDocumentContainer Page(this IDocumentContainer document, Action<PageDescriptor> handler)
         {
-            var descriptor = new PageDescriptor();
-            handler(descriptor);
+            var container = DocumentContainer.From(document);
+
+            if (handler == null)
+                throw new ArgumentNullException(nameof(handler));
+
+            if (container.IsComposingPage)
+            {
+                throw new DocumentComposeException(
+                    "The Page method was called inside the handler of another Page method. " +
+                    "Each Page call creates a separate set of pages, so it cannot be placed inside another one. " +
+                    "Please call the Page method directly inside the Document.Create handler or the IDocument.Compose method. " +
+                    "To start a new page inside the same set of pages, please use the PageBreak element.");
+            }
+
+            if (container.IsComposed)
+            {
+                throw new DocumentComposeException(
+                    "Pages can be added only while the document is being composed, " +
+                    "that is directly inside the Document.Create handler or the IDocument.Compose method. " +
+                    "This call was made later, during the document generation, for example from the content of the Lazy or Dynamic element.");
+            }
             
-            (document as DocumentContainer).Pages.Add(descriptor.Page);
+            var descriptor = new PageDescriptor();
+            container.IsComposingPage = true;
+
+            try
+            {
+                handler(descriptor);
+            }
+            finally
+            {
+                container.IsComposingPage = false;
+            }
+            
+            container.Pages.Add(descriptor.Page);
             
             return document;
         }
