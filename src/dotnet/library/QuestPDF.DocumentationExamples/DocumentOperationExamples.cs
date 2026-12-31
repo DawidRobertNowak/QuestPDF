@@ -124,14 +124,21 @@ public class DocumentOperationExamples
     }
 
     [Test]
-    public void Overlay()
+    public void OverlayAndUnderlay()
     {
+        // on top of the content
         DocumentOperation
             .Load("document.pdf")
             .AddOverlay("watermark.pdf")
-            .Save("with-watermark.pdf");
+            .Save("with-overlay.pdf");
 
-        Assert.That(File.Exists("with-watermark.pdf"));
+        // beneath the content
+        DocumentOperation
+            .Load("document.pdf")
+            .AddUnderlay("watermark.pdf")
+            .Save("with-underlay.pdf");
+
+        Assert.That(File.Exists("with-underlay.pdf"));
     }
 
     [Test]
@@ -196,7 +203,7 @@ public class DocumentOperationExamples
             .AddAttachment(new DocumentAttachment
             {
                 FilePath = "data.csv",
-                Description = "Supporting data table"
+                Description = "Source data of the report"
             })
             .Save("with-attachment.pdf");
 
@@ -253,18 +260,18 @@ public class DocumentOperationExamples
     public void Combined()
     {
         DocumentOperation
-            .Load("document.pdf", "1-5")
-            .Merge("appendix.pdf")
-            .AddOverlay("watermark.pdf")
+            .Load("document.pdf", "1-5")  // select the first five pages
+            .Merge("appendix.pdf")        // append all pages of another file
+            .AddOverlay("watermark.pdf")  // draw the watermark on every page
             .AddAttachment(new DocumentAttachment
             {
-                FilePath = "data.csv"
+                FilePath = "data.csv"  // include a file inside the PDF
             })
             .Encrypt(new DocumentEncryption
             {
-                AllowContentExtraction = false
+                AllowContentExtraction = false  // forbid copying text and graphics
             })
-            .Linearize()
+            .Linearize()  // optimize for viewing online
             .Save("final.pdf");
 
         Assert.That(File.Exists("final.pdf"));
@@ -301,12 +308,21 @@ public class DocumentOperationExamples
                     page.Size(300, 250);
 
                     page.Content()
+                        // rotate the text around the center of the page
+                        .TranslateX(150)
+                        .TranslateY(125)
+                        .Rotate(-38)
+                        .TranslateX(-200)
+                        .TranslateY(-60)
+                        .Unconstrained()
+                        .Width(400)
+                        .Height(120)
                         .AlignCenter()
                         .AlignMiddle()
                         .Text("DRAFT")
-                        .FontSize(72)
+                        .FontSize(92)
                         .Bold()
-                        .FontColor(Colors.LightBlue.Darken2.WithOpacity(0.35f));
+                        .FontColor(Colors.LightBlue.Lighten3);
                 });
             })
             .GeneratePdf(fileName);
